@@ -1,0 +1,6 @@
+task,model,split,test_images,metric,value,source_file
+classification,Three-model fusion,original_test,431,macro_f1,0.5562,Final_advanced_ensemble_test_results.json
+classification,Three-model fusion,original_test,431,micro_f1,0.6494,Final_advanced_ensemble_test_results.json
+classification,Three-model fusion,original_test,431,damage_recall,0.6826,Final_advanced_ensemble_test_results.json
+detection,Faster R-CNN V2,original_test,431,mAP@0.50,0.3510,FasterRCNN_V2_final_test_results.json
+detection,Faster R-CNN V2,original_test,431,mAP@0.50:0.95,0.1330,FasterRCNN_V2_final_test_results.json
