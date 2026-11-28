@@ -221,3 +221,67 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# RoadVision AI datasets and local data
+/data/*
+!/data/README.md
+datasets/
+dataset/
+
+# Trained models and generated experiment artifacts
+*.pth
+*.pt
+*.ckpt
+*.pkl
+*.pickle
+*.joblib
+*.npz
+*.npy
+*.onnx
+*.safetensors
+*.h5
+*.hdf5
+*.keras
+*.tflite
+*.weights
+checkpoints/
+wandb/
+mlruns/
+runs/
+/models/*
+!/models/README.md
+
+# Local backups and temporary files
+backups/
+backup/
+*.bak
+*.backup
+*.old
+*.orig
+*~
+*.swp
+*.swo
+*.tmp
+*.temp
+*.tsbuildinfo
+tmp/
+temp/
+.cache/
+.vite/
+.parcel-cache/
+.DS_Store
+Thumbs.db
+
+# Local environment secrets
+.env.*
+.envrc.local
+*.env
+!.env.example
+
+# Frontend dependencies and generated output (build/ and dist/ are above)
+node_modules/
+.next/
+.nuxt/
+.output/
+.turbo/
+out/
