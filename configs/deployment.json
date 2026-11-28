@@ -1,0 +1,57 @@
+{
+    "schema_version": "1.0",
+    "classification": {
+        "name": "Three-model ResNet18 fusion",
+        "classes": [
+            "D00",
+            "D10",
+            "D20",
+            "D40",
+            "NO_DAMAGE"
+        ],
+        "models": [
+            {
+                "version": "V1",
+                "checkpoint": "ResNet18_best.pth",
+                "sha256": "f746d0e8328b43dcd636922324a427645dfd556c74b8697539d8ef22e659dc1c",
+                "resolution": 224,
+                "dropout": null,
+                "weight": 0.5
+            },
+            {
+                "version": "V2",
+                "checkpoint": "ResNet18_V2_best.pth",
+                "sha256": "a4834a80208c5f9aea0a50b4ce486439d56d2727e10139c4daeca2ce75b574d8",
+                "resolution": 224,
+                "dropout": 0.3,
+                "weight": 0.2
+            },
+            {
+                "version": "V3",
+                "checkpoint": "ResNet18_V3_extended_best.pth",
+                "sha256": "36e872ce22e02d0fcbbc02bcb94b81d561de42f017cdf72c0b957bab5b3224ef",
+                "resolution": 384,
+                "dropout": 0.5,
+                "weight": 0.3
+            }
+        ],
+        "damage_thresholds": [
+            0.3,
+            0.4,
+            0.5,
+            0.45
+        ]
+    },
+    "detection": {
+        "name": "Faster R-CNN V2",
+        "checkpoint": "FasterRCNN_V2_best.pth",
+        "sha256": "2df02584cc48a4f4d090405d05f9a0de9004cbc7b6aa96f07b893e13a9346afb",
+        "min_size": 800,
+        "max_size": 1333,
+        "num_classes": 5,
+        "model_score_threshold": 0.05,
+        "nms_threshold": 0.5,
+        "max_detections_per_image": 100,
+        "default_display_threshold": 0.3
+    }
+}
