@@ -1,3 +1,3 @@
 # Data
 
-Document the source, permitted use, class definitions, and split protocol for each dataset. Store raw images, annotations, and derived dataset files locally or in approved storage. Git ignores local contents of this directory apart from this README.
+The project uses RDD2022 road imagery. The selected results use an original test set of 431 images. Raw images and annotations are stored separately from this repository.

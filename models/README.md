@@ -1,13 +1,8 @@
 # Models
 
-| Task | Selected approach | Reported evaluation |
+| Task | Selected model | Method |
 | --- | --- | --- |
-| Road damage classification | Three-model fusion | Test macro F1 0.5562, micro F1 0.6494, damage recall 0.6826 |
-| Road damage localization | Faster R-CNN V2 | mAP@0.50 0.3510, mAP@0.50:0.95 0.1330 |
+| Road damage classification | Three-model fusion | Weighted soft voting |
+| Road damage localization | Faster R-CNN V2 | ResNet-50 FPN backbone with checkpoint selection based on validation mAP@0.50:0.95 |
 
-## Reproducibility details to verify
-
-- **Classification:** component models, fusion rule and weights, decision thresholds, label mapping, and test split identifier.
-- **Detection:** exact architecture variant, input transforms, label mapping, evaluation split, and evaluator settings.
-
-For each selected run, record the experiment ID, software versions, configuration, and checkpoint provenance once verified against the source records. Keep weights in approved storage and configure local paths outside Git. See the [notebook review inventory](../notebooks/README.md) for migration status.
+See the [evaluation notes](../docs/README.md) and [test results](../results/selected-test-metrics.csv). Trained weights are stored separately from the repository.

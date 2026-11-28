@@ -1,6 +1,0 @@
-# Notebook and results migration
-
-1. Create an inventory from the existing Google Drive material. For each candidate, record its experiment ID, purpose, model/configuration, split, metric definitions, and proposed repository path. Map the 30 consolidated configurations where source records support the mapping. Start with the selected classifier and detector.
-2. Work from local copies kept outside the Git checkout. Preserve the Drive originals. Clear notebook outputs and execution counts. Review source cells, metadata, attachments, embedded images, and widget state for credentials, personal information, Drive paths, and data excerpts. Replace machine-specific paths with configurable placeholders.
-3. Prepare compact aggregate results and reviewed figures. Trace each number to its run and split. Verify the classifier test metrics and detector AP settings against the source evaluation. Flag missing split or lineage details for review and check that figures contain no raw dataset images or sensitive metadata.
-4. Share the proposed file list and sanitized copies for review before any notebook upload. Once approved, stage only the named files. Inspect the staged diff and file sizes for secrets, datasets, checkpoints, and accidental exports before committing. Check the uploaded commit against the approved file list.

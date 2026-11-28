@@ -1,8 +1,10 @@
 # RoadVision AI
 
-RoadVision AI is an academic computer vision project for recognizing road damage in images and localizing damage with bounding boxes. The experiments cover classical machine learning, deep learning, and model fusion. The instructor approved the topic and the two-person team exception. The team consolidated 30 experimental configurations.
+RoadVision AI is an academic computer vision project for recognizing road damage in images and localizing damage with bounding boxes. The experiments cover classical machine learning, deep learning, and model fusion. The team consolidated 30 experimental configurations.
 
 ## Experimental results
+
+Both selected models were evaluated on the original 431-image test set. See the [evaluation notes](docs/README.md) and [metrics CSV](results/selected-test-metrics.csv).
 
 | Task | Selected approach | Reported metrics |
 | --- | --- | --- |
@@ -13,7 +15,7 @@ The classification scores show room for improvement in performance averaged acro
 
 ## Application plan
 
-A React frontend styled with Tailwind CSS and a FastAPI backend are planned for implementation with Codex. The application is at the planning stage.
+The planned application uses React and Tailwind CSS for the interface and FastAPI for the inference service.
 
 ## Repository map
 
@@ -22,11 +24,9 @@ A React frontend styled with Tailwind CSS and a FastAPI backend are planned for 
 | [frontend](frontend/) | Planned web interface |
 | [backend](backend/) | Planned inference API |
 | [src](src/) | Reusable machine learning code |
-| [notebooks](notebooks/) | Reviewed experiment notebooks |
+| [notebooks](notebooks/) | Experiment notebook directory |
 | [models](models/) | Model artifact documentation |
 | [data](data/) | Dataset documentation and local storage guidance |
-| [results](results/) | Reviewed experiment summaries and figures |
-| [docs](docs/) | Technical notes and migration workflow |
+| [results](results/) | Aggregate test metrics |
+| [docs](docs/) | Evaluation methodology and limitations |
 | [report](report/) | Academic report materials |
-
-See the [notebook and results migration plan](docs/migration.md) before staging experiment files.
