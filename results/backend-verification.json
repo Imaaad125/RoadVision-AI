@@ -1,0 +1,74 @@
+{
+    "project": "RoadVision AI",
+    "api_version": "1.0.0",
+    "verification_date": "2026-11-29",
+    "backend_framework": "FastAPI",
+    "http_server": "Uvicorn",
+    "inference_device": "cuda",
+    "verification_phases": {
+        "initial_api": {
+            "checks": 8,
+            "passed": 8
+        },
+        "engine_integration": {
+            "checks": 9,
+            "passed": 9
+        },
+        "prediction_endpoint": {
+            "checks": 11,
+            "passed": 11
+        },
+        "input_validation": {
+            "checks": 26,
+            "passed": 26
+        },
+        "automated_tests": {
+            "checks": 39,
+            "passed": 39
+        },
+        "live_http": {
+            "checks": 16,
+            "passed": 16
+        }
+    },
+    "cumulative_checks": 109,
+    "cumulative_checks_passed": 109,
+    "cumulative_checks_may_overlap": true,
+    "permanent_automated_tests": {
+        "total": 39,
+        "passed": 39,
+        "mock_inference_engine": true,
+        "final_regression_passed": true
+    },
+    "live_http_regression": {
+        "tests_passed": 16,
+        "road_images_tested": 6,
+        "matched_bounding_boxes": 14,
+        "minimum_matched_iou": 0.9999974816128456,
+        "maximum_detection_score_difference": 1.430511474609375e-06,
+        "maximum_classification_score_difference": 5.781650542768801e-07,
+        "concurrent_requests_passed": 4
+    },
+    "performance_seconds": {
+        "startup": 15.893849598000088,
+        "first_request": 1.1343798000000334,
+        "mean_warm_model_inference": 0.13916666666666666,
+        "mean_warm_http_request": 0.15015845516666104,
+        "median_warm_http_request": 0.14142429250000532,
+        "maximum_warm_http_request": 0.19795047999991766,
+        "four_request_batch": 0.7804878070000996
+    },
+    "backend_source_git_blob_sha": "3018378fc6c7b412e0ca7aafd5e0e51ada2816fd",
+    "checkpoint_integrity_verified": true,
+    "additional_training": false,
+    "new_model_accuracy_evaluation": false,
+    "local_http_server_verified": true,
+    "public_deployment_verified": false,
+    "limitations": [
+        "Regression tests use previously evaluated images.",
+        "Latency measurements are hardware-dependent.",
+        "Concurrent tests cover one server worker.",
+        "Real-world Algerian road testing remains separate.",
+        "The system cannot certify road safety."
+    ]
+}
