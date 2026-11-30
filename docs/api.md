@@ -6,28 +6,17 @@ object detection.
 
 ## Setup
 
-Run the following commands from the repository root.
-
-Install the backend dependencies:
-
-```bash
-python -m pip install -r requirements-backend.txt
-```
-
-The dependency files record the tested development
-environment. Compatible PyTorch and Torchvision
-builds must be available for the target platform.
-
-Place the four trained checkpoints in the models
-directory, as specified in configs/deployment.json.
-
-The engine verifies checkpoint SHA-256 hashes
-before loading model parameters.
+Follow the [local CPU setup](../README.md#run-locally) to install the
+tested PyTorch and Torchvision wheels and backend requirements.
+Set `ROADVISION_MODEL_DIR` to the private directory containing
+the [four checkpoints](../models/README.md). The engine verifies their
+SHA-256 hashes before loading model parameters.
 
 ## Start the backend
 
 ```bash
-python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 \
+  --workers 1 --no-proxy-headers
 ```
 
 The models are loaded once during application startup.
@@ -44,6 +33,8 @@ http://127.0.0.1:8000/docs
 | ROADVISION_CONFIG_PATH | Deployment configuration path |
 | ROADVISION_DEVICE | Inference device: cpu or cuda |
 | ROADVISION_CORS_ORIGINS | Comma-separated allowed frontend origins |
+| ROADVISION_ENV | `development` or `production` |
+| ROADVISION_TRUSTED_PROXIES | Verified immediate ingress IPs or CIDRs for forwarded client identity |
 
 By default, the application permits local Vite frontend
 origins on port 5173.
@@ -131,7 +122,7 @@ input image pixels.
 - Maximum image size: 25 megapixels.
 - Animated images are rejected.
 - Unsupported and corrupted images are rejected.
-- Prediction requests are serialized within each worker.
+- Each worker admits one active prediction. Busy workers return HTTP 429.
 
 The application does not intentionally retain uploaded
 images permanently.
@@ -141,17 +132,18 @@ images permanently.
 | Status | Meaning |
 |---|---|
 | 400 | Invalid, corrupted or empty image |
+| 408 | Upload deadline exceeded |
 | 413 | Request, file or image dimensions exceed limits |
 | 415 | Unsupported or animated image |
 | 422 | Missing file or invalid threshold |
+| 429 | Client quota exceeded or the inference slot is busy |
 | 500 | Internal inference failure |
 | 503 | Models unavailable |
 
 ## Automated testing
 
 ```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest tests/test_api.py -v
+.venv/bin/python -m pytest tests/test_api.py -v
 ```
 
 The API test suite uses an injected mock inference
@@ -173,3 +165,34 @@ server and previously evaluated dataset images.
 Public hosting, external network latency, production
 load, authentication and real-world generalization
 are not established by these tests.
+
+## Prediction admission and deadlines
+
+A single worker admits one active `POST /predict` at a time, including
+upload, decoding and inference. Requests that arrive while the slot is
+occupied receive HTTP 429 with `Retry-After: 2`. There is no waiting queue.
+
+The rolling quota is five admitted prediction requests per client per
+60 seconds. Admitted invalid uploads count toward the quota. Overload
+rejections do not consume quota. Quota responses include the minimum
+whole seconds until the next slot opens for that client. The in-memory
+limiter is per worker and resets on process restart.
+
+The upload body deadline is 20 seconds and returns HTTP 408 if the
+upload is incomplete by then. The browser stops waiting after 60 seconds.
+A browser or ingress timeout can close the response while CPU inference
+continues. A sync worker owns its inference slot until that work ends.
+
+The API validates uploaded contents as JPEG, PNG or WebP and rejects
+corrupt or animated images. Image parts are limited to 10 MiB, the
+multipart request is limited to 11 MiB, and the decoded image is limited
+to 25 million pixels. The API closes uploaded files after handling the
+request. Multipart parsing may spool temporary files during the request.
+
+The default limiter identity is the TCP peer. Configure forwarding only
+when the known ingress is trusted and sets or appends the true caller
+address. See the production configuration in the deployment guide.
+
+Keep the ingress CORS policy restricted to the public frontend origin.
+CORS limits browser cross-origin access and supplies no authentication
+or quota bypass protection against direct HTTP clients.

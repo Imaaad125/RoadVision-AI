@@ -118,6 +118,19 @@
                                 }
                             }
                         }
+                    },
+                    "408": {
+                        "description": "Upload deadline elapsed"
+                    },
+                    "429": {
+                        "description": "Prediction quota or capacity exceeded",
+                        "headers": {
+                            "Retry-After": {
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
                     }
                 }
             }

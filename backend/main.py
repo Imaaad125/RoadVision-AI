@@ -18,9 +18,18 @@ import math
 
 from io import BytesIO
 from threading import Lock
+from urllib.parse import urlsplit
 
 from PIL import Image, UnidentifiedImageError
 from fastapi import File, Form, HTTPException, UploadFile
+
+from backend.admission import (
+    MAX_REQUEST_BYTES,
+    OVERLOAD_DETAIL,
+    OVERLOAD_RETRY_AFTER,
+    PredictionAdmissionMiddleware,
+    trusted_proxy_networks,
+)
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_UPLOAD_PIXELS = 25_000_000
@@ -39,8 +48,6 @@ DEFAULT_CONFIG_PATH = (
 
 
 
-MAX_REQUEST_BYTES = 11 * 1024 * 1024
-
 DEFAULT_CORS_ORIGINS = (
     "http://localhost:5173",
     "http://127.0.0.1:5173"
@@ -49,134 +56,35 @@ DEFAULT_CORS_ORIGINS = (
 logger = logging.getLogger(__name__)
 
 
-class RequestSizeLimitMiddleware:
-    """Limit prediction request bodies before multipart parsing."""
-
-    def __init__(self, app, max_bytes=MAX_REQUEST_BYTES):
-
-        self.app = app
-        self.max_bytes = max_bytes
-
-    async def __call__(self, scope, receive, send):
-
-        is_prediction = (
-            scope["type"] == "http"
-            and scope.get("method") == "POST"
-            and scope.get("path", "").rstrip("/") == "/predict"
-        )
-
-        if not is_prediction:
-
-            await self.app(scope, receive, send)
-            return
-
-        headers = dict(scope.get("headers", []))
-
-        content_length = headers.get(b"content-length")
-
-        if content_length is not None:
-
-            try:
-
-                declared_size = int(content_length)
-
-                if declared_size < 0:
-                    raise ValueError("Negative body size.")
-
-            except ValueError:
-
-                response = JSONResponse(
-                    status_code=400,
-                    content={"detail": "Invalid Content-Length."}
-                )
-
-                await response(scope, receive, send)
-                return
-
-            if declared_size > self.max_bytes:
-
-                response = JSONResponse(
-                    status_code=413,
-                    content={
-                        "detail": "Request exceeds the 11 MiB body limit."
-                    }
-                )
-
-                await response(scope, receive, send)
-                return
-
-        # Also enforce the limit on streamed requests
-        # and requests without a Content-Length header.
-
-        body = bytearray()
-
-        while True:
-
-            message = await receive()
-
-            if message["type"] == "http.disconnect":
-                return
-
-            chunk = message.get("body", b"")
-
-            if len(body) + len(chunk) > self.max_bytes:
-
-                response = JSONResponse(
-                    status_code=413,
-                    content={
-                        "detail": "Request exceeds the 11 MiB body limit."
-                    }
-                )
-
-                await response(scope, receive, send)
-                return
-
-            body.extend(chunk)
-
-            if not message.get("more_body", False):
-                break
-
-        request_body = bytes(body)
-        body.clear()
-
-        delivered = False
-
-        async def replay_receive():
-
-            nonlocal delivered
-
-            if not delivered:
-
-                delivered = True
-
-                return {
-                    "type": "http.request",
-                    "body": request_body,
-                    "more_body": False
-                }
-
-            return await receive()
-
-        await self.app(scope, replay_receive, send)
-
-
 def get_cors_origins():
     """Return explicitly allowed frontend origins."""
 
+    environment = os.environ.get("ROADVISION_ENV", "development")
+    if environment not in ("development", "production"):
+        raise ValueError("ROADVISION_ENV must be development or production.")
+    production = environment == "production"
     configured = os.environ.get("ROADVISION_CORS_ORIGINS")
-
-    if configured is None:
+    if configured is None and not production:
         return list(DEFAULT_CORS_ORIGINS)
 
-    origins = [
-        origin.strip()
-        for origin in configured.split(",")
-        if origin.strip()
-    ]
-
-    if "*" in origins:
-        raise ValueError("Wildcard CORS origins are not supported.")
-
+    origins = [origin.strip() for origin in (configured or "").split(",") if origin.strip()]
+    if production and not origins:
+        raise ValueError("Production requires explicit HTTPS CORS origins.")
+    for origin in origins:
+        try:
+            parsed = urlsplit(origin)
+            parsed.port
+            valid = (
+                parsed.scheme in (("https",) if production else ("https", "http"))
+                and bool(parsed.hostname)
+                and not any(character.isspace() for character in origin)
+                and not any(character in origin for character in "*@?#")
+                and not parsed.path
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("CORS origins must be explicit HTTP(S) origins without paths.")
     return origins
 
 
@@ -271,8 +179,8 @@ def create_app(
 
 
     app.add_middleware(
-        RequestSizeLimitMiddleware,
-        max_bytes=MAX_REQUEST_BYTES
+        PredictionAdmissionMiddleware,
+        proxies=trusted_proxy_networks(os.environ.get("ROADVISION_TRUSTED_PROXIES", ""))
     )
 
     app.add_middleware(
@@ -280,7 +188,8 @@ def create_app(
         allow_origins=get_cors_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"]
+        allow_headers=["Content-Type", "Accept"],
+        expose_headers=["Retry-After"]
     )
 
     @app.get("/", tags=["General"])
@@ -412,21 +321,35 @@ def create_app(
         }
 
 
-    # Serialize inference requests to avoid excessive
-    # simultaneous CPU or GPU memory consumption.
-    inference_lock = Lock()
+    # A canceled ASGI task can release its admission slot while a sync worker
+    # still runs. This nonblocking guard covers the worker until it finishes.
+    prediction_work = Lock()
 
-    @app.post("/predict", tags=["Prediction"])
+    @app.post(
+        "/predict", tags=["Prediction"],
+        responses={
+            408: {"description": "Upload deadline elapsed"},
+            429: {
+                "description": "Prediction quota or capacity exceeded",
+                "headers": {"Retry-After": {"schema": {"type": "integer"}}},
+            },
+        },
+    )
     def predict(
         file: UploadFile = File(...),
         detection_threshold: float | None = Form(None)
     ):
         """Analyze a road image using both trained models."""
 
-        engine = app.state.engine
+        if not prediction_work.acquire(blocking=False):
+            file.file.close()
+            raise HTTPException(
+                status_code=429, detail=OVERLOAD_DETAIL,
+                headers={"Retry-After": str(OVERLOAD_RETRY_AFTER)},
+            )
 
         try:
-
+            engine = app.state.engine
             if engine is None:
 
                 raise HTTPException(
@@ -517,8 +440,7 @@ def create_app(
 
             try:
 
-                with inference_lock:
-
+                with image:
                     result = engine.analyze_road_image(
                         image,
                         detection_threshold=threshold
@@ -536,7 +458,7 @@ def create_app(
             return result
 
         finally:
-
+            prediction_work.release()
             file.file.close()
 
 

@@ -227,6 +227,10 @@ __marimo__/
 !/data/README.md
 datasets/
 dataset/
+/uploads/
+/frontend/public/uploads/
+/frontend/public/research/
+/research-staging/
 
 # Trained models and generated experiment artifacts
 *.pth
@@ -250,6 +254,10 @@ mlruns/
 runs/
 /models/*
 !/models/README.md
+RoadVision_AI_deployment_models*.zip
+RoadVision_models.part[0-9][0-9][0-9]
+RoadVision_AI_research_assets*.zip
+transfer_manifest.json
 
 # Local backups and temporary files
 backups/
@@ -277,6 +285,7 @@ Thumbs.db
 .envrc.local
 *.env
 !.env.example
+!/.env.deploy.example
 
 # Frontend dependencies and generated output (build/ and dist/ are above)
 node_modules/

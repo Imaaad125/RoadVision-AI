@@ -1,3 +1,5 @@
 -r requirements-backend.txt
 pytest==8.4.2
 httpx==0.28.1
+scikit-image==0.26.0
+scikit-learn==1.9.1

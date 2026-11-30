@@ -4,6 +4,7 @@ The tests use an injected inference engine so that
 checkpoint files and GPU hardware are not required.
 """
 
+import asyncio
 import time
 import threading
 
@@ -16,6 +17,7 @@ import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
 
+from backend import admission
 from backend.main import (
     create_app,
     MAX_UPLOAD_BYTES,
@@ -94,10 +96,8 @@ class MockInferenceEngine:
 @pytest.fixture(autouse=True)
 def default_cors_environment(monkeypatch):
 
-    monkeypatch.delenv(
-        "ROADVISION_CORS_ORIGINS",
-        raising=False
-    )
+    for name in ("ROADVISION_CORS_ORIGINS", "ROADVISION_ENV", "ROADVISION_TRUSTED_PROXIES"):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture
@@ -625,32 +625,151 @@ def test_engine_lifecycle():
 # ==========================================
 
 def test_concurrent_prediction_requests(client, engine):
+    running = threading.Event()
+    finish = threading.Event()
+    original = engine.analyze_road_image
 
-    engine.delay = 0.05
+    def delayed(image, detection_threshold=None):
+        running.set()
+        assert finish.wait(5), "Test did not release inference"
+        return original(image, detection_threshold)
 
-    data = make_image()
+    engine.analyze_road_image = delayed
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        active = pool.submit(upload, client)
+        try:
+            assert running.wait(5)
+            responses = list(pool.map(
+                lambda _: client.post("/predict", headers={"Origin": "http://localhost:5173"}),
+                range(3),
+            ))
+            assert all(response.status_code == 429 for response in responses)
+            for response in responses:
+                assert response.json()["detail"] == admission.OVERLOAD_DETAIL
+                assert response.headers["Retry-After"] == "2"
+                assert "Retry-After" in response.headers["Access-Control-Expose-Headers"]
+            assert client.get("/health").status_code == 200
+        finally:
+            finish.set()
+        assert active.result(timeout=5).status_code == 200
 
-    def send_request(index):
-
-        response = upload(
-            client,
-            data,
-            filename=f"road_{index}.jpg"
-        )
-
-        return response.status_code
-
-    with ThreadPoolExecutor(max_workers=4) as executor:
-
-        statuses = list(
-            executor.map(send_request, range(4))
-        )
-
-    assert statuses == [200, 200, 200, 200]
-
-    assert engine.calls == 4
-
-    # The backend lock must prevent overlapping inference.
-
+    assert upload(client).status_code == 200
+    assert engine.calls == 2
     assert engine.max_active == 1
-    assert engine.active == 0
+
+
+def test_prediction_quota_recovers_after_window(client, engine, monkeypatch):
+    now = 100.0
+    monkeypatch.setattr(admission, "monotonic", lambda: now)
+    for _ in range(5):
+        assert upload(client).status_code == 200
+    now += 12.1
+    rejected = upload(client)
+    assert rejected.status_code == 429
+    assert rejected.json()["detail"] == admission.RATE_LIMIT_DETAIL
+    assert rejected.headers["Retry-After"] == "48"
+    assert engine.calls == 5
+    now += 48
+    assert upload(client).status_code == 200
+
+
+def test_untrusted_peers_cannot_change_rate_identity(app):
+    with TestClient(app, client=("203.0.113.30", 45678)) as direct:
+        codes = [
+            direct.post("/predict", headers={"X-Forwarded-For": f"198.51.100.{n}"}).status_code
+            for n in range(1, 7)
+        ]
+        assert codes == [422] * 5 + [429]
+
+
+def test_trusted_proxy_uses_rightmost_untrusted_hop(monkeypatch):
+    monkeypatch.setenv("ROADVISION_TRUSTED_PROXIES", "192.0.2.0/28")
+    app = create_app(config_path=CONFIG_PATH, load_models=False)
+    with TestClient(app, client=("192.0.2.2", 443)) as proxy:
+        for n in range(1, 6):
+            forwarded = f"198.51.100.{n}, 203.0.113.30, 192.0.2.3"
+            assert proxy.post("/predict", headers={"X-Forwarded-For": forwarded}).status_code == 422
+        limited = proxy.post("/predict", headers={"X-Forwarded-For": "198.51.100.99, 203.0.113.30"})
+        assert limited.status_code == 429
+        independent = proxy.post("/predict", headers={"X-Forwarded-For": "203.0.113.31"})
+        assert independent.status_code == 422
+
+
+@pytest.mark.parametrize("value", ["*", "0.0.0.0/0", "::/0", "invalid"])
+def test_proxy_trust_rejects_catchall_and_invalid_values(value, monkeypatch):
+    monkeypatch.setenv("ROADVISION_TRUSTED_PROXIES", value)
+    with pytest.raises(ValueError, match="TRUSTED_PROXIES"):
+        create_app(config_path=CONFIG_PATH, load_models=False)
+
+
+@pytest.mark.parametrize("origin", [None, "", "http://localhost:5173", "https://example.test/path", "https://*.test"])
+def test_production_requires_explicit_https_cors(origin, monkeypatch):
+    monkeypatch.setenv("ROADVISION_ENV", "production")
+    if origin is not None:
+        monkeypatch.setenv("ROADVISION_CORS_ORIGINS", origin)
+    with pytest.raises(ValueError, match="origins"):
+        create_app(config_path=CONFIG_PATH, load_models=False)
+
+
+def test_production_accepts_only_the_configured_origin(monkeypatch):
+    monkeypatch.setenv("ROADVISION_ENV", "production")
+    monkeypatch.setenv("ROADVISION_CORS_ORIGINS", "https://roadvision.example")
+    app = create_app(config_path=CONFIG_PATH, load_models=False)
+    with TestClient(app) as client:
+        for origin, expected in [
+            ("https://roadvision.example", 200),
+            ("http://127.0.0.1:5173", 400),
+            ("https://other.example", 400),
+        ]:
+            response = client.options("/predict", headers={
+                "Origin": origin, "Access-Control-Request-Method": "POST",
+            })
+            assert response.status_code == expected
+            assert ("Access-Control-Allow-Origin" in response.headers) == (expected == 200)
+
+
+def test_upload_deadline_releases_slot_and_rejects_before_parsing():
+    scope = {
+        "type": "http", "method": "POST", "path": "/service/predict",
+        "root_path": "/service", "client": ("203.0.113.20", 1234),
+        "headers": [],
+    }
+
+    async def verify():
+        started = asyncio.Event()
+        downstream_calls = []
+
+        async def app(scope, receive, send):
+            downstream_calls.append((await receive())["body"])
+            await send({"type": "http.response.start", "status": 204, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+
+        async def slow_receive():
+            started.set()
+            await asyncio.Event().wait()
+
+        async def forbidden_receive():
+            pytest.fail("An overloaded request reached body reading")
+
+        async def quick_receive():
+            return {"type": "http.request", "body": b"body"}
+
+        async def status_with(receive):
+            messages = []
+
+            async def send(message):
+                messages.append(message)
+
+            await middleware(scope, receive, send)
+            return messages[0]["status"]
+
+        middleware = admission.PredictionAdmissionMiddleware(app, upload_timeout=0.1)
+        admitted = asyncio.create_task(status_with(slow_receive))
+        await started.wait()
+        assert await status_with(forbidden_receive) == 429
+        assert await admitted == 408
+        assert downstream_calls == []
+        assert await status_with(quick_receive) == 204
+        assert downstream_calls == [b"body"]
+
+    asyncio.run(verify())

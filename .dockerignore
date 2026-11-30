@@ -1,0 +1,17 @@
+# Send only the runtime inputs to the Docker builder.
+**
+!Dockerfile
+!.dockerignore
+!requirements-backend.txt
+!requirements-inference.txt
+!backend/
+backend/**
+!backend/__init__.py
+!backend/main.py
+!backend/admission.py
+!configs/
+configs/**
+!configs/deployment.json
+!src/
+src/**
+!src/inference.py
