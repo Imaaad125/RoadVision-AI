@@ -1,0 +1,59 @@
+{
+    "project": "RoadVision AI",
+    "classification_configurations": 30,
+    "original_test_images": 431,
+    "scene_filtered_test_images": 413,
+    "highest_observed_test_macro_f1": {
+        "model": "Four_model_fusion",
+        "score": 0.5722277828160182
+    },
+    "selected_classification_model": "Three_model_fusion",
+    "selected_classification_metrics": {
+        "Macro_F1": 0.5562065573337518,
+        "Micro_F1": 0.6494312306101344,
+        "Subset_accuracy": 0.5939675174013921,
+        "Macro_precision": 0.5989715104172936,
+        "Macro_recall": 0.5459727711901625,
+        "Damage_recall": 0.6826347305389222,
+        "Damage_precision": 0.6263736263736264,
+        "False_alarms": 68,
+        "Missed_damage": 53,
+        "Contradictions": 0,
+        "Empty_predictions": 0
+    },
+    "selected_detection_model": "Faster R-CNN V2",
+    "selected_detection_metrics": {
+        "images": 431,
+        "ground_truth_boxes": 261,
+        "predicted_boxes": 2701,
+        "map": 0.13301898539066315,
+        "map50": 0.3509977459907532,
+        "map75": 0.07821524143218994,
+        "mar100": 0.32601702213287354,
+        "per_class_map": {
+            "D00": 0.15605083107948303,
+            "D10": 0.10368228703737259,
+            "D20": 0.18403440713882446,
+            "D40": 0.0883084163069725
+        },
+        "per_class_mar100": {
+            "D00": 0.3194444477558136,
+            "D10": 0.31129032373428345,
+            "D20": 0.41999998688697815,
+            "D40": 0.25333333015441895
+        }
+    },
+    "maximum_scene_filter_macro_change_pp": 0.8148416247589663,
+    "repeated_configurations_excluded": {
+        "Three_model_fusion": "Three_model_fusion",
+        "Four_model_fusion": "Four_model_fusion",
+        "Stacking_base_ImageNet_Boosting": "ImageNet_Boosting_original"
+    },
+    "evaluation_type": "Follow-up test evaluation",
+    "guaranteed_scene_disjoint": false,
+    "deployment_selection_changed": false,
+    "new_training_performed": false,
+    "new_inference_performed": false,
+    "academic_compliance_audit_completed": false,
+    "website_integration_completed": false
+}

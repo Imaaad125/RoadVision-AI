@@ -1,0 +1,94 @@
+{
+    "method": "Exclude all reviewed cross-split scene candidates from additional evaluation subsets",
+    "purpose": "Scene overlap sensitivity analysis",
+    "includes_likely_matches": true,
+    "training_data_modified": false,
+    "original_splits_modified": false,
+    "model_parameters_modified": false,
+    "fully_scene_disjoint_guaranteed": false,
+    "model_evaluation_performed": false,
+    "subsets": {
+        "validation": {
+            "original_images": 428,
+            "filtered_images": 399,
+            "excluded_images": 29,
+            "excluded_percentage": 6.775700934579439,
+            "class_distribution": [
+                {
+                    "Class": "D00",
+                    "Original": 114,
+                    "Filtered": 107,
+                    "Excluded": 7
+                },
+                {
+                    "Class": "D10",
+                    "Original": 45,
+                    "Filtered": 44,
+                    "Excluded": 1
+                },
+                {
+                    "Class": "D20",
+                    "Original": 19,
+                    "Filtered": 17,
+                    "Excluded": 2
+                },
+                {
+                    "Class": "D40",
+                    "Original": 23,
+                    "Filtered": 22,
+                    "Excluded": 1
+                },
+                {
+                    "Class": "NO_DAMAGE",
+                    "Original": 263,
+                    "Filtered": 244,
+                    "Excluded": 19
+                }
+            ],
+            "filtered_csv": "data/splits/validation_scene_filtered.csv",
+            "indices_file": "results/validation_scene_filtered_indices.npy",
+            "original_row_order_preserved": true
+        },
+        "test": {
+            "original_images": 431,
+            "filtered_images": 413,
+            "excluded_images": 18,
+            "excluded_percentage": 4.176334106728539,
+            "class_distribution": [
+                {
+                    "Class": "D00",
+                    "Original": 115,
+                    "Filtered": 109,
+                    "Excluded": 6
+                },
+                {
+                    "Class": "D10",
+                    "Original": 45,
+                    "Filtered": 43,
+                    "Excluded": 2
+                },
+                {
+                    "Class": "D20",
+                    "Original": 20,
+                    "Filtered": 19,
+                    "Excluded": 1
+                },
+                {
+                    "Class": "D40",
+                    "Original": 23,
+                    "Filtered": 23,
+                    "Excluded": 0
+                },
+                {
+                    "Class": "NO_DAMAGE",
+                    "Original": 264,
+                    "Filtered": 253,
+                    "Excluded": 11
+                }
+            ],
+            "filtered_csv": "data/splits/test_scene_filtered.csv",
+            "indices_file": "results/test_scene_filtered_indices.npy",
+            "original_row_order_preserved": true
+        }
+    }
+}

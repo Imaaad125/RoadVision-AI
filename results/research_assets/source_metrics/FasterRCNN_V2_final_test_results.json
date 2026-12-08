@@ -1,0 +1,59 @@
+{
+    "architecture": "Faster R-CNN ResNet50-FPN",
+    "checkpoint": "FasterRCNN_V2_best.pth",
+    "selected_epoch": 4,
+    "selection_metric": "Original validation mAP50:95",
+    "evaluation_type": "Follow-up test evaluation",
+    "original_test": {
+        "images": 431,
+        "ground_truth_boxes": 261,
+        "predicted_boxes": 2701,
+        "map": 0.13301898539066315,
+        "map50": 0.3509977459907532,
+        "map75": 0.07821524143218994,
+        "mar100": 0.32601702213287354,
+        "per_class_map": {
+            "D00": 0.15605083107948303,
+            "D10": 0.10368228703737259,
+            "D20": 0.18403440713882446,
+            "D40": 0.0883084163069725
+        },
+        "per_class_mar100": {
+            "D00": 0.3194444477558136,
+            "D10": 0.31129032373428345,
+            "D20": 0.41999998688697815,
+            "D40": 0.25333333015441895
+        }
+    },
+    "scene_filtered_test": {
+        "images": 413,
+        "ground_truth_boxes": 250,
+        "predicted_boxes": 2575,
+        "map": 0.13306356966495514,
+        "map50": 0.35237520933151245,
+        "map75": 0.0772818848490715,
+        "mar100": 0.3285539150238037,
+        "per_class_map": {
+            "D00": 0.15475989878177643,
+            "D10": 0.09988844394683838,
+            "D20": 0.18886545300483704,
+            "D40": 0.08874046057462692
+        },
+        "per_class_mar100": {
+            "D00": 0.3183823525905609,
+            "D10": 0.31333333253860474,
+            "D20": 0.42916667461395264,
+            "D40": 0.25333333015441895
+        }
+    },
+    "previous_detector_test": {
+        "map": 0.1156345,
+        "map50": 0.3496168,
+        "map75": 0.0478175
+    },
+    "single_inference_pass": true,
+    "test_used_for_threshold_tuning": false,
+    "test_used_for_checkpoint_selection": false,
+    "guaranteed_scene_disjoint": false,
+    "additional_training": false
+}

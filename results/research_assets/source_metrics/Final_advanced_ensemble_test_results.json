@@ -1,0 +1,743 @@
+{
+    "experiment": "Final advanced ensemble evaluation",
+    "evaluation_type": "Follow-up test evaluation",
+    "ensemble_families": [
+        "Bagging",
+        "Gradient Boosting",
+        "OOF Stacking",
+        "Weighted soft voting"
+    ],
+    "original_test_images": 431,
+    "scene_filtered_test_images": 413,
+    "evaluated_configurations": 14,
+    "boosting_validation_reproduced": true,
+    "stacking_pipeline_reproduced": true,
+    "stacking_cross_validation_folds": 5,
+    "stacking_scene_grouped_folds": false,
+    "additional_training": false,
+    "test_used_for_threshold_tuning": false,
+    "test_used_for_model_selection": false,
+    "guaranteed_scene_disjoint": false,
+    "deployment_candidate_unchanged": "Three_model_fusion",
+    "random_forest_predictions": "Reused from previous evaluation",
+    "results": {
+        "HOG_Boosting_original": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.3564740211900252,
+                "micro_f1": 0.581140350877193,
+                "subset_accuracy": 0.5661252900232019,
+                "macro_precision": 0.5321932740969213,
+                "macro_recall": 0.32184672815107596,
+                "per_class_f1": {
+                    "D00": 0.37037037037037035,
+                    "D10": 0.14925373134328357,
+                    "D20": 0.4444444444444444,
+                    "D40": 0.08,
+                    "NO_DAMAGE": 0.7383015597920277
+                },
+                "damage_recall": 0.40119760479041916,
+                "damage_precision": 0.5677966101694916,
+                "false_damage_alarms": 51,
+                "missed_damaged_images": 100,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.35253211890021774,
+                "micro_f1": 0.5779816513761468,
+                "subset_accuracy": 0.5665859564164649,
+                "macro_precision": 0.5254431106204526,
+                "macro_recall": 0.3185685799134849,
+                "per_class_f1": {
+                    "D00": 0.35467980295566504,
+                    "D10": 0.12903225806451613,
+                    "D20": 0.46153846153846156,
+                    "D40": 0.08,
+                    "NO_DAMAGE": 0.737410071942446
+                },
+                "damage_recall": 0.3875,
+                "damage_precision": 0.5636363636363636,
+                "false_damage_alarms": 48,
+                "missed_damaged_images": 98,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "HOG_Boosting_optimized": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.45,
+                0.3,
+                0.4,
+                0.35
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.4131353763568065,
+                "micro_f1": 0.5111561866125761,
+                "subset_accuracy": 0.45243619489559167,
+                "macro_precision": 0.47942928367765864,
+                "macro_recall": 0.43155248133508994,
+                "per_class_f1": {
+                    "D00": 0.4076923076923077,
+                    "D10": 0.29069767441860467,
+                    "D20": 0.5,
+                    "D40": 0.1951219512195122,
+                    "NO_DAMAGE": 0.6721649484536083
+                },
+                "damage_recall": 0.6526946107784432,
+                "damage_precision": 0.5190476190476191,
+                "false_damage_alarms": 101,
+                "missed_damaged_images": 58,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4129010713719161,
+                "micro_f1": 0.5090137857900318,
+                "subset_accuracy": 0.45278450363196127,
+                "macro_precision": 0.47586563307493535,
+                "macro_recall": 0.42841814367417824,
+                "per_class_f1": {
+                    "D00": 0.39344262295081966,
+                    "D10": 0.2822085889570552,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.1951219512195122,
+                    "NO_DAMAGE": 0.6752136752136753
+                },
+                "damage_recall": 0.64375,
+                "damage_precision": 0.5202020202020202,
+                "false_damage_alarms": 95,
+                "missed_damaged_images": 57,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "LBP_Boosting_original": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.4236237676580461,
+                "micro_f1": 0.5726405090137858,
+                "subset_accuracy": 0.5266821345707656,
+                "macro_precision": 0.452728925655755,
+                "macro_recall": 0.41000878348704434,
+                "per_class_f1": {
+                    "D00": 0.44866920152091255,
+                    "D10": 0.2558139534883721,
+                    "D20": 0.5294117647058824,
+                    "D40": 0.16666666666666666,
+                    "NO_DAMAGE": 0.7175572519083969
+                },
+                "damage_recall": 0.5688622754491018,
+                "damage_precision": 0.5555555555555556,
+                "false_damage_alarms": 76,
+                "missed_damaged_images": 72,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.42715924920349024,
+                "micro_f1": 0.5780730897009967,
+                "subset_accuracy": 0.5326876513317191,
+                "macro_precision": 0.45318030558305156,
+                "macro_recall": 0.414751751732514,
+                "per_class_f1": {
+                    "D00": 0.4534412955465587,
+                    "D10": 0.24691358024691357,
+                    "D20": 0.5454545454545454,
+                    "D40": 0.16666666666666666,
+                    "NO_DAMAGE": 0.7233201581027668
+                },
+                "damage_recall": 0.5625,
+                "damage_precision": 0.5625,
+                "false_damage_alarms": 70,
+                "missed_damaged_images": 70,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "LBP_Boosting_optimized": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.45,
+                0.5,
+                0.35
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.4274694079040035,
+                "micro_f1": 0.544891640866873,
+                "subset_accuracy": 0.48491879350348027,
+                "macro_precision": 0.4322799323968914,
+                "macro_recall": 0.44033816425120775,
+                "per_class_f1": {
+                    "D00": 0.44866920152091255,
+                    "D10": 0.27450980392156865,
+                    "D20": 0.5294117647058824,
+                    "D40": 0.19047619047619047,
+                    "NO_DAMAGE": 0.6942800788954635
+                },
+                "damage_recall": 0.5988023952095808,
+                "damage_precision": 0.5319148936170213,
+                "false_damage_alarms": 88,
+                "missed_damaged_images": 67,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4300579095500826,
+                "micro_f1": 0.550755939524838,
+                "subset_accuracy": 0.4915254237288136,
+                "macro_precision": 0.4326113217084454,
+                "macro_recall": 0.4414453816617355,
+                "per_class_f1": {
+                    "D00": 0.4534412955465587,
+                    "D10": 0.25263157894736843,
+                    "D20": 0.5454545454545454,
+                    "D40": 0.19672131147540983,
+                    "NO_DAMAGE": 0.7020408163265306
+                },
+                "damage_recall": 0.59375,
+                "damage_precision": 0.5397727272727273,
+                "false_damage_alarms": 81,
+                "missed_damaged_images": 65,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "ImageNet_Boosting_original": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.36023454428301543,
+                "micro_f1": 0.5439153439153439,
+                "subset_accuracy": 0.5104408352668214,
+                "macro_precision": 0.41095847312485195,
+                "macro_recall": 0.3468379446640316,
+                "per_class_f1": {
+                    "D00": 0.3902439024390244,
+                    "D10": 0.24242424242424243,
+                    "D20": 0.2857142857142857,
+                    "D40": 0.17647058823529413,
+                    "NO_DAMAGE": 0.7063197026022305
+                },
+                "damage_recall": 0.49700598802395207,
+                "damage_precision": 0.5286624203821656,
+                "false_damage_alarms": 74,
+                "missed_damaged_images": 84,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.3577027867573771,
+                "micro_f1": 0.5448504983388704,
+                "subset_accuracy": 0.5157384987893463,
+                "macro_precision": 0.4074004373116858,
+                "macro_recall": 0.3427272003806056,
+                "per_class_f1": {
+                    "D00": 0.3879310344827586,
+                    "D10": 0.21739130434782608,
+                    "D20": 0.2962962962962963,
+                    "D40": 0.17647058823529413,
+                    "NO_DAMAGE": 0.7104247104247104
+                },
+                "damage_recall": 0.49375,
+                "damage_precision": 0.5337837837837838,
+                "false_damage_alarms": 69,
+                "missed_damaged_images": 81,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "ImageNet_Boosting_optimized": {
+            "family": "Gradient Boosting",
+            "source": "New test inference",
+            "thresholds": [
+                0.45,
+                0.3,
+                0.45,
+                0.45
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.36061089706747473,
+                "micro_f1": 0.4675834970530452,
+                "subset_accuracy": 0.39675174013921116,
+                "macro_precision": 0.38993434283642225,
+                "macro_recall": 0.4187637241985068,
+                "per_class_f1": {
+                    "D00": 0.43537414965986393,
+                    "D10": 0.27751196172248804,
+                    "D20": 0.26666666666666666,
+                    "D40": 0.21052631578947367,
+                    "NO_DAMAGE": 0.6129753914988815
+                },
+                "damage_recall": 0.7245508982035929,
+                "damage_precision": 0.4879032258064516,
+                "false_damage_alarms": 127,
+                "missed_damaged_images": 46,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.36531171778622806,
+                "micro_f1": 0.4732510288065844,
+                "subset_accuracy": 0.4067796610169492,
+                "macro_precision": 0.3951944334082131,
+                "macro_recall": 0.420324726461912,
+                "per_class_f1": {
+                    "D00": 0.4357142857142857,
+                    "D10": 0.2755102040816326,
+                    "D20": 0.27586206896551724,
+                    "D40": 0.21621621621621623,
+                    "NO_DAMAGE": 0.6232558139534884
+                },
+                "damage_recall": 0.73125,
+                "damage_precision": 0.4957627118644068,
+                "false_damage_alarms": 119,
+                "missed_damaged_images": 43,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "OOF_Stacking_original": {
+            "family": "OOF Stacking",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.408152614233951,
+                "micro_f1": 0.5057096247960848,
+                "subset_accuracy": 0.44779582366589327,
+                "macro_precision": 0.3430435250728716,
+                "macro_recall": 0.6637659200702679,
+                "per_class_f1": {
+                    "D00": 0.5263157894736842,
+                    "D10": 0.28,
+                    "D20": 0.3132530120481928,
+                    "D40": 0.2077922077922078,
+                    "NO_DAMAGE": 0.7134020618556701
+                },
+                "damage_recall": 0.7125748502994012,
+                "damage_precision": 0.5666666666666667,
+                "false_damage_alarms": 91,
+                "missed_damaged_images": 48,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.41179327182820363,
+                "micro_f1": 0.5128644939965694,
+                "subset_accuracy": 0.4552058111380145,
+                "macro_precision": 0.34508534290088033,
+                "macro_recall": 0.6594228360435002,
+                "per_class_f1": {
+                    "D00": 0.5277777777777778,
+                    "D10": 0.2765957446808511,
+                    "D20": 0.3116883116883117,
+                    "D40": 0.2222222222222222,
+                    "NO_DAMAGE": 0.720682302771855
+                },
+                "damage_recall": 0.70625,
+                "damage_precision": 0.5736040609137056,
+                "false_damage_alarms": 84,
+                "missed_damaged_images": 47,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "OOF_Stacking_optimized": {
+            "family": "OOF Stacking",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.55,
+                0.75,
+                0.75
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.46772443339949066,
+                "micro_f1": 0.5865102639296188,
+                "subset_accuracy": 0.5197215777262181,
+                "macro_precision": 0.5286374122428844,
+                "macro_recall": 0.4949824330259113,
+                "per_class_f1": {
+                    "D00": 0.5263157894736842,
+                    "D10": 0.3108108108108108,
+                    "D20": 0.5,
+                    "D40": 0.2702702702702703,
+                    "NO_DAMAGE": 0.7312252964426877
+                },
+                "damage_recall": 0.6586826347305389,
+                "damage_precision": 0.582010582010582,
+                "false_damage_alarms": 79,
+                "missed_damaged_images": 57,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4722690567600676,
+                "micro_f1": 0.5895598771750256,
+                "subset_accuracy": 0.5254237288135594,
+                "macro_precision": 0.5335807310318483,
+                "macro_recall": 0.4957884075695208,
+                "per_class_f1": {
+                    "D00": 0.5277777777777778,
+                    "D10": 0.302158273381295,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.2777777777777778,
+                    "NO_DAMAGE": 0.7351129363449692
+                },
+                "damage_recall": 0.65625,
+                "damage_precision": 0.5865921787709497,
+                "false_damage_alarms": 74,
+                "missed_damaged_images": 55,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "Stacking_base_HOG_SVM": {
+            "family": "Stacking base learner",
+            "source": "New test inference",
+            "thresholds": [
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.31858229793774817,
+                "micro_f1": 0.5904550499445061,
+                "subset_accuracy": 0.5754060324825986,
+                "macro_precision": 0.49539634146341466,
+                "macro_recall": 0.2933816425120773,
+                "per_class_f1": {
+                    "D00": 0.3696682464454976,
+                    "D10": 0.08,
+                    "D20": 0.4,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.7432432432432432
+                },
+                "damage_recall": 0.3532934131736527,
+                "damage_precision": 0.5728155339805825,
+                "false_damage_alarms": 44,
+                "missed_damaged_images": 108,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.31524922284332957,
+                "micro_f1": 0.5916473317865429,
+                "subset_accuracy": 0.5786924939467313,
+                "macro_precision": 0.4663994374120956,
+                "macro_recall": 0.29276158280127096,
+                "per_class_f1": {
+                    "D00": 0.37185929648241206,
+                    "D10": 0.0425531914893617,
+                    "D20": 0.4166666666666667,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.7451669595782073
+                },
+                "damage_recall": 0.35,
+                "damage_precision": 0.5773195876288659,
+                "false_damage_alarms": 41,
+                "missed_damaged_images": 104,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "Stacking_base_LBP_RandomForest": {
+            "family": "Stacking base learner",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.17120900233292163,
+                "micro_f1": 0.5902004454342984,
+                "subset_accuracy": 0.6125290023201856,
+                "macro_precision": 0.3227906976744186,
+                "macro_recall": 0.21000000000000002,
+                "per_class_f1": {
+                    "D00": 0.0,
+                    "D10": 0.0,
+                    "D20": 0.09523809523809523,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.760806916426513
+                },
+                "damage_recall": 0.005988023952095809,
+                "damage_precision": 1.0,
+                "false_damage_alarms": 0,
+                "missed_damaged_images": 166,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.17218045112781954,
+                "micro_f1": 0.5906976744186047,
+                "subset_accuracy": 0.612590799031477,
+                "macro_precision": 0.32281553398058255,
+                "macro_recall": 0.21052631578947367,
+                "per_class_f1": {
+                    "D00": 0.0,
+                    "D10": 0.0,
+                    "D20": 0.1,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.7609022556390977
+                },
+                "damage_recall": 0.00625,
+                "damage_precision": 1.0,
+                "false_damage_alarms": 0,
+                "missed_damaged_images": 159,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "Stacking_base_ImageNet_Boosting": {
+            "family": "Stacking base learner",
+            "source": "New test inference",
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.36023454428301543,
+                "micro_f1": 0.5439153439153439,
+                "subset_accuracy": 0.5104408352668214,
+                "macro_precision": 0.41095847312485195,
+                "macro_recall": 0.3468379446640316,
+                "per_class_f1": {
+                    "D00": 0.3902439024390244,
+                    "D10": 0.24242424242424243,
+                    "D20": 0.2857142857142857,
+                    "D40": 0.17647058823529413,
+                    "NO_DAMAGE": 0.7063197026022305
+                },
+                "damage_recall": 0.49700598802395207,
+                "damage_precision": 0.5286624203821656,
+                "false_damage_alarms": 74,
+                "missed_damaged_images": 84,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.3577027867573771,
+                "micro_f1": 0.5448504983388704,
+                "subset_accuracy": 0.5157384987893463,
+                "macro_precision": 0.4074004373116858,
+                "macro_recall": 0.3427272003806056,
+                "per_class_f1": {
+                    "D00": 0.3879310344827586,
+                    "D10": 0.21739130434782608,
+                    "D20": 0.2962962962962963,
+                    "D40": 0.17647058823529413,
+                    "NO_DAMAGE": 0.7104247104247104
+                },
+                "damage_recall": 0.49375,
+                "damage_precision": 0.5337837837837838,
+                "false_damage_alarms": 69,
+                "missed_damaged_images": 81,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "RandomForest_OOB_optimized": {
+            "family": "Bagging",
+            "source": "Previously saved test predictions",
+            "thresholds": [
+                0.30000000000000004,
+                0.15000000000000002,
+                0.1,
+                0.1
+            ],
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.3608448424353151,
+                "micro_f1": 0.51009564293305,
+                "subset_accuracy": 0.4872389791183295,
+                "macro_precision": 0.3495536877073943,
+                "macro_recall": 0.3776372419850681,
+                "per_class_f1": {
+                    "D00": 0.3,
+                    "D10": 0.23655913978494625,
+                    "D20": 0.3673469387755102,
+                    "D40": 0.21739130434782608,
+                    "NO_DAMAGE": 0.6829268292682927
+                },
+                "damage_recall": 0.47904191616766467,
+                "damage_precision": 0.49382716049382713,
+                "false_damage_alarms": 82,
+                "missed_damaged_images": 87,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.3656405958228889,
+                "micro_f1": 0.5149833518312985,
+                "subset_accuracy": 0.4915254237288136,
+                "macro_precision": 0.35374172468120485,
+                "macro_recall": 0.3836171105460181,
+                "per_class_f1": {
+                    "D00": 0.3142857142857143,
+                    "D10": 0.22727272727272727,
+                    "D20": 0.3829787234042553,
+                    "D40": 0.21739130434782608,
+                    "NO_DAMAGE": 0.6862745098039216
+                },
+                "damage_recall": 0.4875,
+                "damage_precision": 0.5,
+                "false_damage_alarms": 78,
+                "missed_damaged_images": 82,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "Three_model_fusion": {
+            "family": "Weighted soft voting",
+            "source": "Previously verified test predictions",
+            "thresholds": null,
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.5562065573337518,
+                "micro_f1": 0.6494312306101344,
+                "subset_accuracy": 0.5939675174013921,
+                "macro_precision": 0.5989715104172936,
+                "macro_recall": 0.5459727711901625,
+                "per_class_f1": {
+                    "D00": 0.5567010309278351,
+                    "D10": 0.40860215053763443,
+                    "D20": 0.7272727272727273,
+                    "D40": 0.32432432432432434,
+                    "NO_DAMAGE": 0.7641325536062378
+                },
+                "damage_recall": 0.6826347305389222,
+                "damage_precision": 0.6263736263736264,
+                "false_damage_alarms": 68,
+                "missed_damaged_images": 53,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.5531007568494518,
+                "micro_f1": 0.6471861471861472,
+                "subset_accuracy": 0.5932203389830508,
+                "macro_precision": 0.6033256563795486,
+                "macro_recall": 0.5397504590351645,
+                "per_class_f1": {
+                    "D00": 0.5507246376811594,
+                    "D10": 0.4090909090909091,
+                    "D20": 0.7096774193548387,
+                    "D40": 0.3333333333333333,
+                    "NO_DAMAGE": 0.7626774847870182
+                },
+                "damage_recall": 0.675,
+                "damage_precision": 0.6242774566473989,
+                "false_damage_alarms": 65,
+                "missed_damaged_images": 52,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        },
+        "Four_model_fusion": {
+            "family": "Weighted soft voting",
+            "source": "Previously verified test predictions",
+            "thresholds": null,
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.5722277828160182,
+                "micro_f1": 0.6482617586912065,
+                "subset_accuracy": 0.580046403712297,
+                "macro_precision": 0.5923125385986948,
+                "macro_recall": 0.578274044795784,
+                "per_class_f1": {
+                    "D00": 0.5608108108108109,
+                    "D10": 0.3956043956043956,
+                    "D20": 0.7272727272727273,
+                    "D40": 0.4166666666666667,
+                    "NO_DAMAGE": 0.7607843137254902
+                },
+                "damage_recall": 0.688622754491018,
+                "damage_precision": 0.6216216216216216,
+                "false_damage_alarms": 70,
+                "missed_damaged_images": 52,
+                "contradictions": 0,
+                "empty_predictions": 0
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.56898039745518,
+                "micro_f1": 0.6459893048128342,
+                "subset_accuracy": 0.5786924939467313,
+                "macro_precision": 0.5933961338435875,
+                "macro_recall": 0.571970602042777,
+                "per_class_f1": {
+                    "D00": 0.5551601423487544,
+                    "D10": 0.3953488372093023,
+                    "D20": 0.7096774193548387,
+                    "D40": 0.425531914893617,
+                    "NO_DAMAGE": 0.7591836734693878
+                },
+                "damage_recall": 0.68125,
+                "damage_precision": 0.6193181818181818,
+                "false_damage_alarms": 67,
+                "missed_damaged_images": 51,
+                "contradictions": 0,
+                "empty_predictions": 0
+            }
+        }
+    }
+}

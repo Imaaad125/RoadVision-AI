@@ -1,0 +1,446 @@
+{
+    "experiment": "Final classical and learned representation evaluation",
+    "evaluation_type": "Follow-up test evaluation",
+    "original_test_images": 431,
+    "filtered_test_images": 413,
+    "evaluated_configurations": 9,
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "test_used_for_model_selection": false,
+    "test_used_for_threshold_tuning": false,
+    "guaranteed_scene_disjoint": false,
+    "additional_training": false,
+    "results": {
+        "HOG_SVM_controlled_original": {
+            "representation": "HOG",
+            "dimensions": 8100,
+            "thresholds": null,
+            "prediction_rule": "Original SVM prediction",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.3185057689697299,
+                "micro_f1": 0.5842956120092379,
+                "macro_precision": 0.5021931930518289,
+                "macro_recall": 0.28353315766359244,
+                "subset_accuracy": 0.5220417633410673,
+                "per_class_f1": {
+                    "D00": 0.36792452830188677,
+                    "D10": 0.08,
+                    "D20": 0.4,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.7446043165467626
+                },
+                "contradictions": 11,
+                "empty_predictions": 47,
+                "false_damage_alarms": 44,
+                "missed_damaged_images": 108
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.31612434546298135,
+                "micro_f1": 0.5886610373944512,
+                "macro_precision": 0.473871872808043,
+                "macro_recall": 0.28406593062735785,
+                "subset_accuracy": 0.5302663438256658,
+                "per_class_f1": {
+                    "D00": 0.37,
+                    "D10": 0.0425531914893617,
+                    "D20": 0.4166666666666667,
+                    "D40": 0.0,
+                    "NO_DAMAGE": 0.7514018691588785
+                },
+                "contradictions": 10,
+                "empty_predictions": 44,
+                "false_damage_alarms": 41,
+                "missed_damaged_images": 104
+            }
+        },
+        "HOG_SVM_controlled_optimized": {
+            "representation": "HOG",
+            "dimensions": 8100,
+            "thresholds": [
+                -0.3,
+                -0.5,
+                -0.3,
+                -0.6
+            ],
+            "prediction_rule": "Validation-selected SVM margin thresholds",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.48074954328922725,
+                "micro_f1": 0.579324462640737,
+                "macro_precision": 0.5603387633888813,
+                "macro_recall": 0.4877228809837505,
+                "subset_accuracy": 0.5081206496519721,
+                "per_class_f1": {
+                    "D00": 0.5283018867924528,
+                    "D10": 0.3177570093457944,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.3404255319148936,
+                    "NO_DAMAGE": 0.698744769874477
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 97,
+                "missed_damaged_images": 47
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4836692196692197,
+                "micro_f1": 0.5793991416309013,
+                "macro_precision": 0.5629980174138345,
+                "macro_recall": 0.48419937693985055,
+                "subset_accuracy": 0.5108958837772397,
+                "per_class_f1": {
+                    "D00": 0.52,
+                    "D10": 0.30303030303030304,
+                    "D20": 0.5384615384615384,
+                    "D40": 0.35555555555555557,
+                    "NO_DAMAGE": 0.7012987012987013
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 91,
+                "missed_damaged_images": 47
+            }
+        },
+        "LBP_SVM_original": {
+            "representation": "LBP",
+            "dimensions": 448,
+            "thresholds": null,
+            "prediction_rule": "Original SVM prediction",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.44154101486864683,
+                "micro_f1": 0.5902335456475584,
+                "macro_precision": 0.5522501642935378,
+                "macro_recall": 0.4159332454984629,
+                "subset_accuracy": 0.48259860788863107,
+                "per_class_f1": {
+                    "D00": 0.47686832740213525,
+                    "D10": 0.3595505617977528,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.12903225806451613,
+                    "NO_DAMAGE": 0.7237354085603113
+                },
+                "contradictions": 26,
+                "empty_predictions": 30,
+                "false_damage_alarms": 80,
+                "missed_damaged_images": 70
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4449873232135033,
+                "micro_f1": 0.5953177257525084,
+                "macro_precision": 0.5551130859385938,
+                "macro_recall": 0.4159154767230368,
+                "subset_accuracy": 0.4939467312348668,
+                "per_class_f1": {
+                    "D00": 0.4830188679245283,
+                    "D10": 0.345679012345679,
+                    "D20": 0.5384615384615384,
+                    "D40": 0.12903225806451613,
+                    "NO_DAMAGE": 0.728744939271255
+                },
+                "contradictions": 23,
+                "empty_predictions": 29,
+                "false_damage_alarms": 73,
+                "missed_damaged_images": 67
+            }
+        },
+        "LBP_SVM_optimized": {
+            "representation": "LBP",
+            "dimensions": 448,
+            "thresholds": [
+                -0.1,
+                -0.3,
+                0.1,
+                0.1
+            ],
+            "prediction_rule": "Validation-selected SVM margin thresholds",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.4296662029101266,
+                "micro_f1": 0.5443425076452599,
+                "macro_precision": 0.5432795698924731,
+                "macro_recall": 0.4420026350461133,
+                "subset_accuracy": 0.4756380510440835,
+                "per_class_f1": {
+                    "D00": 0.46905537459283386,
+                    "D10": 0.34782608695652173,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.13793103448275862,
+                    "NO_DAMAGE": 0.675
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 102,
+                "missed_damaged_images": 54
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.43326500564304987,
+                "micro_f1": 0.5479744136460555,
+                "macro_precision": 0.5428556913334966,
+                "macro_recall": 0.44307292424207656,
+                "subset_accuracy": 0.48184019370460046,
+                "per_class_f1": {
+                    "D00": 0.4689655172413793,
+                    "D10": 0.3384615384615385,
+                    "D20": 0.5384615384615384,
+                    "D40": 0.13793103448275862,
+                    "NO_DAMAGE": 0.6825053995680346
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 95,
+                "missed_damaged_images": 52
+            }
+        },
+        "HOG_LBP_SVM_original": {
+            "representation": "HOG + LBP",
+            "dimensions": 8548,
+            "thresholds": null,
+            "prediction_rule": "Original SVM prediction",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.3890124583269171,
+                "micro_f1": 0.6052332195676906,
+                "macro_precision": 0.7148560530378713,
+                "macro_recall": 0.34092007026789634,
+                "subset_accuracy": 0.5243619489559165,
+                "per_class_f1": {
+                    "D00": 0.4491525423728814,
+                    "D10": 0.14545454545454545,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.08333333333333333,
+                    "NO_DAMAGE": 0.7486033519553073
+                },
+                "contradictions": 15,
+                "empty_predictions": 47,
+                "false_damage_alarms": 49,
+                "missed_damaged_images": 90
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.3869637658283349,
+                "micro_f1": 0.6062052505966588,
+                "macro_precision": 0.7100285171102662,
+                "macro_recall": 0.3396012917475222,
+                "subset_accuracy": 0.5278450363196125,
+                "per_class_f1": {
+                    "D00": 0.4434389140271493,
+                    "D10": 0.11764705882352941,
+                    "D20": 0.5384615384615384,
+                    "D40": 0.08333333333333333,
+                    "NO_DAMAGE": 0.751937984496124
+                },
+                "contradictions": 14,
+                "empty_predictions": 47,
+                "false_damage_alarms": 45,
+                "missed_damaged_images": 88
+            }
+        },
+        "HOG_LBP_SVM_optimized": {
+            "representation": "HOG + LBP",
+            "dimensions": 8548,
+            "thresholds": [
+                -0.1,
+                -0.5,
+                -0.1,
+                -0.5
+            ],
+            "prediction_rule": "Validation-selected SVM margin thresholds",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.47840288408570036,
+                "micro_f1": 0.59026369168357,
+                "macro_precision": 0.5501439416346249,
+                "macro_recall": 0.49005928853754943,
+                "subset_accuracy": 0.5266821345707656,
+                "per_class_f1": {
+                    "D00": 0.4732824427480916,
+                    "D10": 0.35555555555555557,
+                    "D20": 0.5185185185185185,
+                    "D40": 0.30434782608695654,
+                    "NO_DAMAGE": 0.7403100775193798
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 73,
+                "missed_damaged_images": 61
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.4834404955783872,
+                "micro_f1": 0.5929861849096706,
+                "macro_precision": 0.5547449343244069,
+                "macro_recall": 0.48954643477621734,
+                "subset_accuracy": 0.5326876513317191,
+                "per_class_f1": {
+                    "D00": 0.46963562753036436,
+                    "D10": 0.3464566929133858,
+                    "D20": 0.5384615384615384,
+                    "D40": 0.3181818181818182,
+                    "NO_DAMAGE": 0.744466800804829
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 68,
+                "missed_damaged_images": 59
+            }
+        },
+        "ResNet18_ImageNet_Linear": {
+            "representation": "ImageNet pretrained",
+            "dimensions": 512,
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "prediction_rule": "Linear damage predictions with derived NO_DAMAGE",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.35574406932060515,
+                "micro_f1": 0.4897119341563786,
+                "macro_precision": 0.3361366663758253,
+                "macro_recall": 0.3938823012736056,
+                "subset_accuracy": 0.46635730858468677,
+                "per_class_f1": {
+                    "D00": 0.4117647058823529,
+                    "D10": 0.23333333333333334,
+                    "D20": 0.36,
+                    "D40": 0.1276595744680851,
+                    "NO_DAMAGE": 0.6459627329192547
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 108,
+                "missed_damaged_images": 63
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.3623006519995816,
+                "micro_f1": 0.4870689655172414,
+                "macro_precision": 0.3438952179684751,
+                "macro_recall": 0.39730462061296795,
+                "subset_accuracy": 0.46246973365617433,
+                "per_class_f1": {
+                    "D00": 0.3953488372093023,
+                    "D10": 0.24347826086956523,
+                    "D20": 0.4,
+                    "D40": 0.13043478260869565,
+                    "NO_DAMAGE": 0.6422413793103449
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 104,
+                "missed_damaged_images": 62
+            }
+        },
+        "ResNet18_Linear": {
+            "representation": "Fine-tuned ResNet18",
+            "dimensions": 512,
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "prediction_rule": "Linear damage predictions with derived NO_DAMAGE",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.5510036752422318,
+                "micro_f1": 0.6808964781216649,
+                "macro_precision": 0.6200845274007039,
+                "macro_recall": 0.5104765041721564,
+                "subset_accuracy": 0.6357308584686775,
+                "per_class_f1": {
+                    "D00": 0.5170731707317073,
+                    "D10": 0.37333333333333335,
+                    "D20": 0.6666666666666666,
+                    "D40": 0.4,
+                    "NO_DAMAGE": 0.797945205479452
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 31,
+                "missed_damaged_images": 87
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.5447734964479901,
+                "micro_f1": 0.6741071428571429,
+                "macro_precision": 0.6274152555991506,
+                "macro_recall": 0.49965147104076096,
+                "subset_accuracy": 0.6295399515738499,
+                "per_class_f1": {
+                    "D00": 0.49740932642487046,
+                    "D10": 0.36619718309859156,
+                    "D20": 0.6666666666666666,
+                    "D40": 0.4,
+                    "NO_DAMAGE": 0.7935943060498221
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 30,
+                "missed_damaged_images": 86
+            }
+        },
+        "ResNet18_PCA_Linear": {
+            "representation": "Fine-tuned ResNet18 + PCA",
+            "dimensions": 210,
+            "thresholds": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+            ],
+            "prediction_rule": "Linear damage predictions with derived NO_DAMAGE",
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.48479491713386497,
+                "micro_f1": 0.6623235613463626,
+                "macro_precision": 0.6091251797580911,
+                "macro_recall": 0.4324440052700922,
+                "subset_accuracy": 0.6357308584686775,
+                "per_class_f1": {
+                    "D00": 0.44329896907216493,
+                    "D10": 0.36363636363636365,
+                    "D20": 0.5806451612903226,
+                    "D40": 0.24242424242424243,
+                    "NO_DAMAGE": 0.7939698492462312
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 27,
+                "missed_damaged_images": 96
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.49070339348915315,
+                "micro_f1": 0.6621315192743764,
+                "macro_precision": 0.6255592105263158,
+                "macro_recall": 0.4353582396129604,
+                "subset_accuracy": 0.6319612590799032,
+                "per_class_f1": {
+                    "D00": 0.44324324324324327,
+                    "D10": 0.3548387096774194,
+                    "D20": 0.6206896551724138,
+                    "D40": 0.24242424242424243,
+                    "NO_DAMAGE": 0.7923211169284468
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "false_damage_alarms": 26,
+                "missed_damaged_images": 93
+            }
+        }
+    }
+}
