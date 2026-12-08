@@ -1,0 +1,311 @@
+{
+    "project": "RoadVision AI",
+    "task": "Multilabel road damage classification",
+    "architecture": "ResNet18 weighted soft voting",
+    "selected_candidate": "Three_model",
+    "selection_split": "validation",
+    "selection_criterion": "Macro F1 and model efficiency",
+    "test_used_for_selection": false,
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "class_descriptions": {
+        "D00": "Longitudinal crack",
+        "D10": "Transverse crack",
+        "D20": "Alligator crack",
+        "D40": "Pothole",
+        "NO_DAMAGE": "No damage class predicted"
+    },
+    "model_specifications": {
+        "V1": {
+            "checkpoint": "ResNet18_best.pth",
+            "dropout": null,
+            "classification_head": "Linear",
+            "resolution": 224,
+            "sha256": "f746d0e8328b43dcd636922324a427645dfd556c74b8697539d8ef22e659dc1c",
+            "size_bytes": 44796299,
+            "architecture": "ResNet18",
+            "num_outputs": 5,
+            "strict_loading": true
+        },
+        "V2": {
+            "checkpoint": "ResNet18_V2_best.pth",
+            "dropout": 0.3,
+            "classification_head": "Dropout + Linear",
+            "resolution": 224,
+            "sha256": "a4834a80208c5f9aea0a50b4ce486439d56d2727e10139c4daeca2ce75b574d8",
+            "size_bytes": 44796747,
+            "architecture": "ResNet18",
+            "num_outputs": 5,
+            "strict_loading": true
+        },
+        "V3": {
+            "checkpoint": "ResNet18_V3_extended_best.pth",
+            "dropout": 0.5,
+            "classification_head": "Dropout + Linear",
+            "resolution": 384,
+            "sha256": "36e872ce22e02d0fcbbc02bcb94b81d561de42f017cdf72c0b957bab5b3224ef",
+            "size_bytes": 44797963,
+            "architecture": "ResNet18",
+            "num_outputs": 5,
+            "strict_loading": true
+        },
+        "V4": {
+            "checkpoint": "ResNet18_V4_best.pth",
+            "dropout": 0.5,
+            "classification_head": "Dropout + Linear",
+            "resolution": 384,
+            "sha256": "09bdb492366b8faaec02cbb66a487523dd621b2280072ef4b8f57ffeed043db0",
+            "size_bytes": 44796747,
+            "architecture": "ResNet18",
+            "num_outputs": 5,
+            "strict_loading": true
+        }
+    },
+    "preprocessing": {
+        "224": {
+            "color_mode": "RGB",
+            "resize_shorter_side": 256,
+            "center_crop": [
+                224,
+                224
+            ],
+            "interpolation": "bilinear",
+            "antialias": true,
+            "tensor_conversion": "ToTensor",
+            "mean": [
+                0.485,
+                0.456,
+                0.406
+            ],
+            "std": [
+                0.229,
+                0.224,
+                0.225
+            ]
+        },
+        "384": {
+            "color_mode": "RGB",
+            "resize": [
+                384,
+                384
+            ],
+            "center_crop": null,
+            "interpolation": "bilinear",
+            "antialias": true,
+            "tensor_conversion": "ToTensor",
+            "mean": [
+                0.485,
+                0.456,
+                0.406
+            ],
+            "std": [
+                0.229,
+                0.224,
+                0.225
+            ]
+        }
+    },
+    "selected_fusion": {
+        "models": [
+            "V1",
+            "V2",
+            "V3"
+        ],
+        "weights": [
+            0.5,
+            0.2,
+            0.3
+        ],
+        "damage_thresholds": [
+            0.3,
+            0.4,
+            0.5,
+            0.45
+        ],
+        "validation_macro_f1": 0.5309956936464857,
+        "validation_micro_f1": 0.6371134020618556,
+        "test_metrics": {
+            "thresholds": [
+                0.3,
+                0.4,
+                0.5,
+                0.45
+            ],
+            "weights": {
+                "V1": 0.5,
+                "V2": 0.2,
+                "V3": 0.3
+            },
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.5562065573337518,
+                "micro_f1": 0.6494312306101344,
+                "macro_precision": 0.5989715104172936,
+                "macro_recall": 0.5459727711901625,
+                "subset_accuracy": 0.5939675174013921,
+                "per_class_f1": {
+                    "D00": 0.5567010309278351,
+                    "D10": 0.40860215053763443,
+                    "D20": 0.7272727272727273,
+                    "D40": 0.32432432432432434,
+                    "NO_DAMAGE": 0.7641325536062378
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "detected_damaged_images": 114,
+                "missed_damaged_images": 53,
+                "false_damage_alarms": 68,
+                "correct_clean_images": 196,
+                "damage_recall": 0.6826347305389222,
+                "damage_precision": 0.6263736263736264
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.5531007568494518,
+                "micro_f1": 0.6471861471861472,
+                "macro_precision": 0.6033256563795486,
+                "macro_recall": 0.5397504590351645,
+                "subset_accuracy": 0.5932203389830508,
+                "per_class_f1": {
+                    "D00": 0.5507246376811594,
+                    "D10": 0.4090909090909091,
+                    "D20": 0.7096774193548387,
+                    "D40": 0.3333333333333333,
+                    "NO_DAMAGE": 0.7626774847870182
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "detected_damaged_images": 108,
+                "missed_damaged_images": 52,
+                "false_damage_alarms": 65,
+                "correct_clean_images": 188,
+                "damage_recall": 0.675,
+                "damage_precision": 0.6242774566473989
+            }
+        }
+    },
+    "experimental_alternative": {
+        "models": [
+            "V1",
+            "V2",
+            "V3",
+            "V4"
+        ],
+        "weights": [
+            0.45,
+            0.18,
+            0.27,
+            0.1
+        ],
+        "damage_thresholds": [
+            0.3,
+            0.4,
+            0.4,
+            0.35
+        ],
+        "validation_macro_f1": 0.5365302623493315,
+        "validation_micro_f1": 0.6415478615071283,
+        "test_metrics": {
+            "thresholds": [
+                0.3,
+                0.4,
+                0.4,
+                0.35
+            ],
+            "weights": {
+                "V1": 0.45,
+                "V2": 0.18,
+                "V3": 0.27,
+                "V4": 0.1
+            },
+            "original_test": {
+                "images": 431,
+                "macro_f1": 0.5722277828160182,
+                "micro_f1": 0.6482617586912065,
+                "macro_precision": 0.5923125385986948,
+                "macro_recall": 0.578274044795784,
+                "subset_accuracy": 0.580046403712297,
+                "per_class_f1": {
+                    "D00": 0.5608108108108109,
+                    "D10": 0.3956043956043956,
+                    "D20": 0.7272727272727273,
+                    "D40": 0.4166666666666667,
+                    "NO_DAMAGE": 0.7607843137254902
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "detected_damaged_images": 115,
+                "missed_damaged_images": 52,
+                "false_damage_alarms": 70,
+                "correct_clean_images": 194,
+                "damage_recall": 0.688622754491018,
+                "damage_precision": 0.6216216216216216
+            },
+            "scene_filtered_test": {
+                "images": 413,
+                "macro_f1": 0.56898039745518,
+                "micro_f1": 0.6459893048128342,
+                "macro_precision": 0.5933961338435875,
+                "macro_recall": 0.571970602042777,
+                "subset_accuracy": 0.5786924939467313,
+                "per_class_f1": {
+                    "D00": 0.5551601423487544,
+                    "D10": 0.3953488372093023,
+                    "D20": 0.7096774193548387,
+                    "D40": 0.425531914893617,
+                    "NO_DAMAGE": 0.7591836734693878
+                },
+                "contradictions": 0,
+                "empty_predictions": 0,
+                "detected_damaged_images": 109,
+                "missed_damaged_images": 51,
+                "false_damage_alarms": 67,
+                "correct_clean_images": 186,
+                "damage_recall": 0.68125,
+                "damage_precision": 0.6193181818181818
+            }
+        }
+    },
+    "inference": {
+        "activation": "sigmoid",
+        "fusion": "weighted probability average",
+        "accumulation_dtype": "float64",
+        "damage_threshold_operator": ">=",
+        "no_damage_rule": "NO_DAMAGE iff no damage class is predicted",
+        "no_damage_raw_score_used_for_prediction": false,
+        "scores_calibrated": false,
+        "evaluation_mode": true,
+        "gradient_enabled": false,
+        "precision": "float32",
+        "device": "cuda_if_available_else_cpu"
+    },
+    "reproducibility": {
+        "validation_prediction_agreement": 1.0,
+        "validation_reproduction_passed": true,
+        "torch_version": "2.14.1+cu130",
+        "torchvision_version": "0.29.1+cu130"
+    },
+    "deployment": {
+        "frontend": "React + Tailwind CSS",
+        "backend": "FastAPI",
+        "configuration_ready": true,
+        "api_integration_verified": false,
+        "local_algerian_images_evaluated": false,
+        "production_ready": false
+    },
+    "limitations": [
+        "Classification performance remains below the desired target.",
+        "Minority damage classes remain difficult to recognize.",
+        "Model scores are not calibrated probabilities.",
+        "NO_DAMAGE is a model prediction, not proof of road safety.",
+        "Classification and detection results may disagree.",
+        "Generalization to Algerian roads is not yet verified.",
+        "Weighted soft voting is not out-of-fold stacking.",
+        "Test evaluations are follow-up evaluations."
+    ]
+}

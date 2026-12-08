@@ -1,0 +1,46 @@
+{
+    "architecture": "ResNet18",
+    "version": "V3 extended",
+    "checkpoint": "ResNet18_V3_extended_best.pth",
+    "best_epoch": 21,
+    "total_epochs": 24,
+    "input_resolution": 384,
+    "dropout": 0.5,
+    "trainable_backbone": "layer4[1]",
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "thresholds": [
+        0.5,
+        0.4,
+        0.4,
+        0.4
+    ],
+    "no_damage_rule": "No damage class predicted",
+    "preprocessing": {
+        "color_mode": "RGB",
+        "resize": [
+            384,
+            384
+        ],
+        "center_crop": null,
+        "interpolation": "bilinear",
+        "mean": [
+            0.485,
+            0.456,
+            0.406
+        ],
+        "std": [
+            0.229,
+            0.224,
+            0.225
+        ]
+    },
+    "validation_macro_f1_original": 0.5075245243492527,
+    "validation_macro_f1_optimized": 0.5046973726168289,
+    "test_evaluated": false
+}

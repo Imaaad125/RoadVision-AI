@@ -1,0 +1,87 @@
+{
+    "architecture": "Genuine out-of-fold stacking",
+    "base_model_bundle": "models/Stacking_base_learners.pkl",
+    "meta_classifier": "models/Stacking_meta_classifier.pkl",
+    "base_learners": [
+        "HOG_SVM",
+        "LBP_RandomForest",
+        "ImageNet_Boosting"
+    ],
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "cross_validation_folds": 5,
+    "meta_feature_dimensions": 12,
+    "meta_classifier_C": 0.001,
+    "thresholds": [
+        0.5,
+        0.55,
+        0.75,
+        0.75
+    ],
+    "threshold_operator": ">=",
+    "no_damage_rule": "NO_DAMAGE iff no damage class is predicted",
+    "selection_split": "validation",
+    "selection_metric": "Macro F1",
+    "threshold_grid": [
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75
+    ],
+    "combinations_evaluated": 38416,
+    "original_validation": {
+        "macro_f1": 0.3991140256685586,
+        "micro_f1": 0.49838187702265374,
+        "subset_accuracy": 0.4462616822429907,
+        "per_class_f1": {
+            "D00": 0.532051282051282,
+            "D10": 0.25961538461538464,
+            "D20": 0.32,
+            "D40": 0.15853658536585366,
+            "NO_DAMAGE": 0.7253668763102725
+        },
+        "false_damage_alarms": 90,
+        "missed_damaged_images": 41,
+        "damage_recall": 0.7515151515151515,
+        "damage_precision": 0.5794392523364486,
+        "contradictions": 0,
+        "empty_predictions": 0
+    },
+    "optimized_validation": {
+        "macro_f1": 0.4820879085016866,
+        "micro_f1": 0.586977648202138,
+        "subset_accuracy": 0.5186915887850467,
+        "per_class_f1": {
+            "D00": 0.532051282051282,
+            "D10": 0.2875816993464052,
+            "D20": 0.5161290322580645,
+            "D40": 0.3333333333333333,
+            "NO_DAMAGE": 0.7413441955193483
+        },
+        "false_damage_alarms": 81,
+        "missed_damaged_images": 46,
+        "damage_recall": 0.7212121212121212,
+        "damage_precision": 0.595,
+        "contradictions": 0,
+        "empty_predictions": 0
+    },
+    "macro_f1_gain_pp": 8.2973882833128,
+    "scene_grouped_cross_validation": false,
+    "additional_training": false,
+    "test_evaluated": false
+}

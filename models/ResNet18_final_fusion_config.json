@@ -1,0 +1,48 @@
+{
+    "architecture": "Weighted soft voting",
+    "name": "ResNet18 V1 V2 V3 optimized fusion",
+    "status": "Best validation candidate",
+    "models": [
+        {
+            "version": "V1",
+            "checkpoint": "ResNet18_best.pth",
+            "weight": 0.5,
+            "input_resolution": 224,
+            "preprocessing_config": "ResNet18_optimized_config.pkl"
+        },
+        {
+            "version": "V2",
+            "checkpoint": "ResNet18_V2_best.pth",
+            "weight": 0.2,
+            "input_resolution": 224,
+            "preprocessing_config": "ResNet18_V2_config.json"
+        },
+        {
+            "version": "V3",
+            "checkpoint": "ResNet18_V3_extended_best.pth",
+            "weight": 0.3,
+            "input_resolution": 384,
+            "preprocessing_config": "ResNet18_V3_config.json"
+        }
+    ],
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "thresholds": [
+        0.3,
+        0.4,
+        0.5,
+        0.45
+    ],
+    "no_damage_rule": "No damage class predicted",
+    "selection_metric": "Macro F1",
+    "selection_split": "validation",
+    "validation_macro_f1": 0.5309956936464857,
+    "validation_micro_f1": 0.6371134020618556,
+    "test_evaluated": false,
+    "deployment_verified": false
+}

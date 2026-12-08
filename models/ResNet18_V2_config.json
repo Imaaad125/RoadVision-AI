@@ -1,0 +1,48 @@
+{
+    "architecture": "ResNet18",
+    "version": "V2",
+    "checkpoint": "ResNet18_V2_best.pth",
+    "input_size": 224,
+    "dropout": 0.3,
+    "thresholds": [
+        0.35,
+        0.25,
+        0.4,
+        0.55
+    ],
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "no_damage_rule": "No damage class predicted",
+    "trainable_backbone": "layer4",
+    "backbone_lr": 0.0001,
+    "classifier_lr": 0.0005,
+    "weight_decay": 0.001,
+    "class_weights": [
+        1.6377554734007778,
+        2.8949874578229835,
+        4.570436400267363,
+        4.152197098012176,
+        0.7756455480824748
+    ],
+    "selection_split": "validation",
+    "selection_metric": "macro_f1",
+    "preprocessing": {
+        "resize": 256,
+        "center_crop": 224,
+        "mean": [
+            0.485,
+            0.456,
+            0.406
+        ],
+        "std": [
+            0.229,
+            0.224,
+            0.225
+        ]
+    }
+}

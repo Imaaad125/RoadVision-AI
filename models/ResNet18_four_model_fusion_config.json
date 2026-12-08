@@ -1,0 +1,49 @@
+{
+    "architecture": "Weighted soft voting",
+    "name": "ResNet18 V1 V2 V3 V4 fusion",
+    "models": [
+        {
+            "version": "V1",
+            "checkpoint": "ResNet18_best.pth",
+            "config": "ResNet18_optimized_config.pkl",
+            "weight": 0.45
+        },
+        {
+            "version": "V2",
+            "checkpoint": "ResNet18_V2_best.pth",
+            "config": "ResNet18_V2_config.json",
+            "weight": 0.18
+        },
+        {
+            "version": "V3",
+            "checkpoint": "ResNet18_V3_extended_best.pth",
+            "config": "ResNet18_V3_config.json",
+            "weight": 0.27
+        },
+        {
+            "version": "V4",
+            "checkpoint": "ResNet18_V4_best.pth",
+            "config": "ResNet18_V4_config.json",
+            "weight": 0.1
+        }
+    ],
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "thresholds": [
+        0.3,
+        0.4,
+        0.4,
+        0.35
+    ],
+    "no_damage_rule": "No damage class predicted",
+    "validation_macro_f1": 0.5365302623493315,
+    "validation_micro_f1": 0.6415478615071283,
+    "status": "Experimental alternative",
+    "test_evaluated": false,
+    "deployment_verified": false
+}

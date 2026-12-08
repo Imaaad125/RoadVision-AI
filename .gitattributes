@@ -6,3 +6,5 @@ models/HOG_SVM_baseline.pkl -filter -diff -merge -text
 models/HOG_SVM_tuned.pkl -filter -diff -merge -text
 models/ensemble_config.pkl -filter -diff -merge -text
 models/Stacking_meta_classifier.pkl -filter -diff -merge -text
+features/*.npz filter=lfs diff=lfs merge=lfs -text
+data/local_algerian/*.zip filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,116 @@
+{
+    "project": "RoadVision AI",
+    "dataset_name": "Algerian local road evaluation",
+    "created_at_utc": "2026-11-29T19:50:00.352660+00:00",
+    "objective": "Evaluate generalization to Algerian road conditions using independently collected and manually annotated photographs.",
+    "dataset_role": "External evaluation only",
+    "collection_targets": {
+        "minimum_images": 40,
+        "preferred_maximum_images": 60,
+        "minimum_damaged_images": 30,
+        "minimum_clean_images": 10,
+        "preferred_positive_images_per_damage_class": 5
+    },
+    "classes": {
+        "D00": "Longitudinal crack",
+        "D10": "Transverse crack",
+        "D20": "Alligator crack",
+        "D40": "Pothole",
+        "NO_DAMAGE": "No visible target road damage"
+    },
+    "collection_conditions": [
+        "Different road locations",
+        "Different pavement textures",
+        "Different lighting conditions",
+        "Different camera distances",
+        "Different damage sizes",
+        "Undamaged road images",
+        "Avoid near-duplicate photographs"
+    ],
+    "collection_safety": [
+        "Capture photographs from safe locations",
+        "Never enter active traffic lanes for photography",
+        "Never use a phone while driving",
+        "Avoid identifiable faces and license plates",
+        "Remove GPS metadata before public sharing"
+    ],
+    "annotation_rules": [
+        "Annotate images before viewing predictions",
+        "Multiple damage classes may occur in one image",
+        "Use 1 for present and 0 for absent",
+        "Leave unknown labels blank until reviewed",
+        "NO_DAMAGE is exclusive of all damage classes",
+        "Do not treat unreviewed images as NO_DAMAGE",
+        "Draw one bounding box for each visible damage object",
+        "Use EXIF-oriented image pixel coordinates",
+        "Review annotations before evaluation",
+        "Record uncertain annotations for manual review"
+    ],
+    "evaluation_models": {
+        "classification": {
+            "name": "Three-model ResNet18 fusion",
+            "versions": [
+                "V1",
+                "V2",
+                "V3"
+            ],
+            "weights": [
+                0.5,
+                0.2,
+                0.3
+            ],
+            "thresholds": {
+                "D00": 0.3,
+                "D10": 0.4,
+                "D20": 0.5,
+                "D40": 0.45
+            }
+        },
+        "detection": {
+            "name": "Faster R-CNN V2",
+            "display_threshold": 0.3
+        }
+    },
+    "classification_metrics": [
+        "Macro F1",
+        "Micro F1",
+        "Per-class precision",
+        "Per-class recall",
+        "Per-class F1",
+        "Exact match accuracy",
+        "Damage presence recall",
+        "False alarms",
+        "Missed damage",
+        "Multilabel confusion matrices"
+    ],
+    "detection_metrics": [
+        "mAP50",
+        "mAP50_95",
+        "Per-class average precision",
+        "Qualitative localization errors"
+    ],
+    "detection_evaluation_rule": "Compute AP using complete annotated images and ranked detector outputs, not only detections above the website display threshold.",
+    "deployment_metrics": [
+        "Successful requests",
+        "Inference latency",
+        "HTTP response time",
+        "Classification-detection agreement"
+    ],
+    "evaluation_rules": [
+        "Freeze trained model checkpoints",
+        "Freeze classification thresholds",
+        "Do not train on external evaluation images",
+        "Do not optimize thresholds on evaluation images",
+        "Separate technical testing from accuracy evaluation",
+        "Report class support for each metric",
+        "Disclose convenience sampling",
+        "Do not infer national road damage prevalence",
+        "Report missing or uncertain annotation coverage",
+        "Compare against Czech results descriptively"
+    ],
+    "images_collected": false,
+    "manual_annotations_completed": false,
+    "external_evaluation_completed": false,
+    "additional_training": false,
+    "github_changes": false
+}

@@ -1,0 +1,73 @@
+{
+    "model": "LBP_GradientBoosting.pkl",
+    "representation": "LBP",
+    "classes": [
+        "D00",
+        "D10",
+        "D20",
+        "D40",
+        "NO_DAMAGE"
+    ],
+    "thresholds": [
+        0.5,
+        0.45,
+        0.5,
+        0.35
+    ],
+    "threshold_operator": ">=",
+    "no_damage_rule": "NO_DAMAGE iff no damage class is predicted",
+    "selection_split": "validation",
+    "selection_metric": "Macro F1",
+    "threshold_grid": [
+        0.1,
+        0.15,
+        0.2,
+        0.25,
+        0.3,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6,
+        0.65,
+        0.7,
+        0.75
+    ],
+    "combinations_evaluated": 38416,
+    "baseline_validation": {
+        "macro_f1": 0.43236599504607326,
+        "micro_f1": 0.5997842502696872,
+        "subset_accuracy": 0.5677570093457944,
+        "per_class_f1": {
+            "D00": 0.4940239043824701,
+            "D10": 0.2222222222222222,
+            "D20": 0.5185185185185185,
+            "D40": 0.18181818181818182,
+            "NO_DAMAGE": 0.7452471482889734
+        },
+        "false_damage_alarms": 67,
+        "missed_damaged_images": 67,
+        "contradictions": 0,
+        "empty_predictions": 0
+    },
+    "optimized_validation": {
+        "macro_f1": 0.4425508646037957,
+        "micro_f1": 0.5738219895287958,
+        "subset_accuracy": 0.5350467289719626,
+        "per_class_f1": {
+            "D00": 0.4940239043824701,
+            "D10": 0.23853211009174313,
+            "D20": 0.5185185185185185,
+            "D40": 0.23333333333333334,
+            "NO_DAMAGE": 0.7283464566929134
+        },
+        "false_damage_alarms": 78,
+        "missed_damaged_images": 60,
+        "contradictions": 0,
+        "empty_predictions": 0
+    },
+    "macro_f1_gain_pp": 1.0184869557722465,
+    "model_retrained": false,
+    "test_evaluated": false
+}

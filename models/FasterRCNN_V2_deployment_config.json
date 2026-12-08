@@ -1,0 +1,184 @@
+{
+    "model_name": "Faster R-CNN V2",
+    "project": "RoadVision AI",
+    "task": "Road damage object detection",
+    "framework": "PyTorch / Torchvision",
+    "architecture": {
+        "name": "fasterrcnn_resnet50_fpn",
+        "backbone": "ResNet50-FPN",
+        "num_classes": 5,
+        "weights": null,
+        "weights_backbone": null,
+        "min_size": 800,
+        "max_size": 1333,
+        "total_parameters": 41367656
+    },
+    "checkpoint": {
+        "path": "models/FasterRCNN_V2_best.pth",
+        "format": "PyTorch state_dict",
+        "sha256": "2df02584cc48a4f4d090405d05f9a0de9004cbc7b6aa96f07b893e13a9346afb",
+        "selected_epoch": 4,
+        "selection_metric": "Validation mAP50:95",
+        "strict_loading": true
+    },
+    "classes": {
+        "0": {
+            "code": "BACKGROUND",
+            "name": "Background"
+        },
+        "1": {
+            "code": "D00",
+            "name": "Longitudinal crack"
+        },
+        "2": {
+            "code": "D10",
+            "name": "Transverse crack"
+        },
+        "3": {
+            "code": "D20",
+            "name": "Alligator crack"
+        },
+        "4": {
+            "code": "D40",
+            "name": "Pothole"
+        }
+    },
+    "preprocessing": {
+        "image_mode": "RGB",
+        "tensor_conversion": "ToTensor",
+        "pixel_range": [
+            0.0,
+            1.0
+        ],
+        "external_resize": false,
+        "external_normalization": false,
+        "internal_normalization": true,
+        "internal_resize": true,
+        "augmentation": false
+    },
+    "inference": {
+        "device": "cuda_if_available_else_cpu",
+        "evaluation_mode": true,
+        "gradient_enabled": false,
+        "precision": "float32",
+        "model_score_threshold": 0.05,
+        "nms_threshold": 0.5,
+        "max_detections_per_image": 100,
+        "default_display_threshold": 0.3,
+        "display_threshold_validated": false,
+        "display_threshold_purpose": "Visualization only",
+        "bounding_box_format": "xyxy",
+        "bounding_box_coordinates": "Original input image pixels",
+        "empty_detection_message": "No damage detected above the selected threshold"
+    },
+    "training": {
+        "training_images": 3413,
+        "training_boxes": 5211,
+        "validation_images": 428,
+        "planned_epochs": 8,
+        "completed_epochs": 7,
+        "selected_epoch": 4,
+        "early_stopping": true,
+        "early_stopping_patience": 3,
+        "batch_size": 2,
+        "optimizer": "SGD",
+        "mixed_precision_training": true
+    },
+    "evaluation": {
+        "original_validation": {
+            "images": 428,
+            "ground_truth_boxes": 258,
+            "predicted_boxes": 2848,
+            "map": 0.11237988620996475,
+            "map50": 0.2983967363834381,
+            "map75": 0.058627333492040634,
+            "mar100": 0.30802497267723083,
+            "per_class_map": {
+                "D00": 0.15022069215774536,
+                "D10": 0.05819918215274811,
+                "D20": 0.14779233932495117,
+                "D40": 0.09330733120441437
+            }
+        },
+        "scene_filtered_validation": {
+            "images": 399,
+            "ground_truth_boxes": 245,
+            "predicted_boxes": 2697,
+            "map": 0.11109399795532227,
+            "map50": 0.2971504032611847,
+            "map75": 0.055617280304431915,
+            "mar100": 0.30948305130004883,
+            "per_class_map": {
+                "D00": 0.1496739685535431,
+                "D10": 0.06017472222447395,
+                "D20": 0.13908718526363373,
+                "D40": 0.09544013440608978
+            }
+        },
+        "original_test": {
+            "images": 431,
+            "ground_truth_boxes": 261,
+            "predicted_boxes": 2701,
+            "map": 0.13301898539066315,
+            "map50": 0.3509977459907532,
+            "map75": 0.07821524143218994,
+            "mar100": 0.32601702213287354,
+            "per_class_map": {
+                "D00": 0.15605083107948303,
+                "D10": 0.10368228703737259,
+                "D20": 0.18403440713882446,
+                "D40": 0.0883084163069725
+            },
+            "per_class_mar100": {
+                "D00": 0.3194444477558136,
+                "D10": 0.31129032373428345,
+                "D20": 0.41999998688697815,
+                "D40": 0.25333333015441895
+            }
+        },
+        "scene_filtered_test": {
+            "images": 413,
+            "ground_truth_boxes": 250,
+            "predicted_boxes": 2575,
+            "map": 0.13306356966495514,
+            "map50": 0.35237520933151245,
+            "map75": 0.0772818848490715,
+            "mar100": 0.3285539150238037,
+            "per_class_map": {
+                "D00": 0.15475989878177643,
+                "D10": 0.09988844394683838,
+                "D20": 0.18886545300483704,
+                "D40": 0.08874046057462692
+            },
+            "per_class_mar100": {
+                "D00": 0.3183823525905609,
+                "D10": 0.31333333253860474,
+                "D20": 0.42916667461395264,
+                "D40": 0.25333333015441895
+            }
+        },
+        "test_used_for_model_selection": false,
+        "test_used_for_threshold_tuning": false,
+        "guaranteed_scene_disjoint": false
+    },
+    "environment": {
+        "torch_version": "2.14.1+cu130",
+        "torchvision_version": "0.29.1+cu130"
+    },
+    "deployment": {
+        "frontend": "React + Tailwind CSS",
+        "backend": "FastAPI",
+        "configuration_ready": true,
+        "api_integration_verified": false,
+        "local_algerian_images_evaluated": false,
+        "production_ready": false
+    },
+    "limitations": [
+        "Detection performance remains below the desired target.",
+        "Small and thin cracks may be missed.",
+        "Bounding-box localization remains imperfect.",
+        "No detection above the threshold does not prove absence of damage.",
+        "Domain generalization to Algerian roads is not yet verified.",
+        "Scene-filtered evaluation does not guarantee complete scene independence."
+    ]
+}
