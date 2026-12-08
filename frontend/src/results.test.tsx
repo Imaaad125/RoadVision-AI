@@ -158,6 +158,39 @@ describe('Results', () => {
     expect(screen.getByRole('link', { name: 'Analyze another image' }).getAttribute('href')).toBe('/analyzer')
   })
 
+  it.each([
+    [false, true, false, 'Damage detected — model disagreement'],
+    [true, false, false, 'Damage indicated by classification only'],
+    [false, false, true, 'No damage indicated by either model'],
+    [true, true, true, 'Damage detected'],
+    [true, true, false, 'Damage detected — model disagreement'],
+  ])('presents the combined result for classifier=%s detector=%s agreement=%s', (
+    classified, detected, agrees, title,
+  ) => {
+    const result = structuredClone(fixture)
+    result.classification.predicted_classes = [classified ? 'D40' : 'NO_DAMAGE']
+    result.classification.damage_predicted = classified
+    result.classification.no_damage_predicted = !classified
+    result.agreement.damage_presence_agreement = classified === detected
+    result.agreement.class_set_agreement = agrees
+    result.summary.status = classified || detected ? 'damage_indicated' : 'no_damage_indicated'
+    result.summary.requires_review = !agrees
+    if (!detected) {
+      result.detection.detected_classes = []
+      result.detection.detections = []
+      result.detection.class_counts.D40 = 0
+      result.detection.detection_count = 0
+    }
+
+    renderResults(completed(result))
+    const primary = screen.getByRole('heading', { name: title }).closest('section')!
+    expect(within(primary).queryByText('NO_DAMAGE')).toBeNull()
+    expect(within(primary).getByText('Road safety requires independent assessment.')).toBeTruthy()
+    if (detected) expect(within(primary).getByText('D40 · Pothole')).toBeTruthy()
+    const details = screen.getByRole('heading', { name: 'Detailed model results' }).closest('section')!
+    expect(within(details).getByText(classified ? 'D40' : 'NO_DAMAGE', { selector: '.results-class-chip' })).toBeTruthy()
+  })
+
   it('renders an explicit empty detection state with the returned classification still available', () => {
     renderResults(completed({
       ...fixture,

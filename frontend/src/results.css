@@ -35,6 +35,8 @@
 .results-empty p { margin: 0; max-width: 30rem; }
 .results-empty .button { margin-top: .35rem; }
 
+.results-primary-assessment { margin-bottom: 1rem; }
+
 .results-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);

@@ -53,20 +53,30 @@ function DetectionReport({ detection }: { detection: PredictionResponse['detecti
 }
 
 function Assessment({ result }: { result: PredictionResponse }) {
-  const { agreement, summary } = result
-  return <Panel className="results-panel">
+  const { agreement, summary, detection } = result
+  const detected = detection.detected_classes
+  const hasDamage = summary.status === 'damage_indicated' || detected.length > 0
+  const disagrees = !agreement.damage_presence_agreement || !agreement.class_set_agreement
+    || (detected.length > 0 && result.classification.no_damage_predicted)
+  const needsReview = summary.requires_review || disagrees
+  const title = detected.length > 0
+    ? (disagrees ? 'Damage detected — model disagreement' : 'Damage detected')
+    : (hasDamage ? 'Damage indicated by classification only' : 'No damage indicated by either model')
+  const detectedNames = new Map(detection.detections.map(({ class_code, class_name }) => [class_code, class_name]))
+  return <Panel className="results-panel results-primary-assessment">
     <div className="results-panel-heading results-assessment-heading">
-      <h2>{summary.status === 'damage_indicated' ? 'Damage indicated' : 'No damage indicated'}</h2>
-      <span className={`results-badge ${summary.requires_review ? 'results-badge-warning' : ''}`}>
-        {summary.requires_review && <ShieldAlert size={15} aria-hidden="true" />}
-        {summary.requires_review ? 'Manual review required' : 'No review flagged'}
+      <h2>{title}</h2>
+      <span className={`results-badge ${needsReview ? 'results-badge-warning' : ''}`}>
+        {needsReview && <ShieldAlert size={15} aria-hidden="true" />}
+        {needsReview ? 'Manual review required' : 'No review flagged'}
       </span>
     </div>
     <dl className="results-assessment">
       <div>
-        <dt>Predicted classification classes</dt>
-        <dd className="results-class-list">{result.classification.predicted_classes.map((code) =>
-          <span className="results-class-chip" key={code}>{code}</span>)}</dd>
+        <dt>Detected damage classes</dt>
+        <dd className="results-class-list">{detected.length ? detected.map((code) =>
+          <span className="results-class-chip" key={code}>{code}{detectedNames.has(code) && ` · ${detectedNames.get(code)}`}</span>)
+          : 'None at the applied detection threshold.'}</dd>
       </div>
       <div>
         <dt>Model agreement</dt>
@@ -80,12 +90,20 @@ function Assessment({ result }: { result: PredictionResponse }) {
         <dt>Detection only</dt><dd>{agreement.detection_only_classes.join(', ')}</dd>
       </div>}
     </dl>
+    <p className="results-note">Road safety requires independent assessment.</p>
   </Panel>
 }
 
 function ClassificationReport({ classification }: { classification: PredictionResponse['classification'] }) {
   return <Panel className="results-panel">
-    <div className="results-panel-heading"><h2>Classification scores</h2></div>
+    <div className="results-panel-heading"><h2>Detailed model results</h2></div>
+    <dl className="results-assessment">
+      <div>
+        <dt>Original classification prediction</dt>
+        <dd className="results-class-list">{classification.predicted_classes.map((code) =>
+          <span className="results-class-chip" key={code}>{code}</span>)}</dd>
+      </div>
+    </dl>
     <table className="results-table" aria-label="Classification scores">
       <thead><tr>
         <th scope="col">Class</th>
@@ -168,9 +186,10 @@ function ResultsWorkspace({ analysis, onResult }: { analysis: ResultsAnalysis; o
         <AnalyzerLink />
       </div>
     </div>
+    <Assessment result={result} />
     <div className="results-workspace">
       <div className="results-stack">
-        <ResultsImage file={file} image={result.image} detections={result.detection.detections} />
+        <ResultsImage processed={image?.originalSize !== undefined} file={file} image={result.image} detections={result.detection.detections} />
         <Panel className="results-panel">
           <form className="results-threshold" onSubmit={applyThreshold}>
             <div className="results-panel-heading">
@@ -194,7 +213,6 @@ function ResultsWorkspace({ analysis, onResult }: { analysis: ResultsAnalysis; o
         <DetectionReport detection={result.detection} />
       </div>
       <aside className="results-stack" aria-label="Model findings">
-        <Assessment result={result} />
         <ClassificationReport classification={result.classification} />
         <InferenceTiming performance={result.performance} />
       </aside>

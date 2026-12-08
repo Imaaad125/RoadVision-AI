@@ -2,6 +2,9 @@ const BYTES_PER_KIB = 1024
 const BYTES_PER_MIB = BYTES_PER_KIB ** 2
 
 export const MAX_IMAGE_BYTES = 10 * BYTES_PER_MIB
+export const TARGET_IMAGE_BYTES = 5 * BYTES_PER_MIB
+export const MAX_SOURCE_BYTES = 64 * BYTES_PER_MIB
+const MAX_SOURCE_PIXELS = 70_000_000
 export const MAX_IMAGE_PIXELS = 25_000_000
 
 const types = {
@@ -17,6 +20,7 @@ export interface AnalyzerImage {
   width: number
   height: number
   format: ImageFormat
+  originalSize?: number
   url: string
 }
 
@@ -75,71 +79,131 @@ function hasMultipleWebPFrames(bytes: Uint8Array, view: DataView) {
   return false
 }
 
-async function decodeDimensions(url: string, signal?: AbortSignal) {
-  const image = new Image()
-  let onAbort: (() => void) | undefined
-
-  try {
-    image.src = url
-    if (signal) {
-      const cancelled = new Promise<never>((_, reject) => {
-        onAbort = () => reject(signal.reason)
-        signal.addEventListener('abort', onAbort, { once: true })
-      })
-      await Promise.race([image.decode(), cancelled])
-    } else {
-      await image.decode()
+function conversionMime(bytes: Uint8Array, type: string) {
+  if (matchesAscii(bytes, 0, 'BM')) return 'image/bmp'
+  if (matchesAscii(bytes, 4, 'ftyp')) {
+    const end = Math.min(bytes.length, new DataView(bytes.buffer).getUint32(0))
+    const brands = [8, ...Array.from({ length: Math.max(0, Math.floor((end - 16) / 4)) },
+      (_, index) => 16 + index * 4)]
+    if (brands.some((offset) => matchesAscii(bytes, offset, 'avif'))) return 'image/avif'
+    if (brands.some((offset) => ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1']
+      .some((brand) => matchesAscii(bytes, offset, brand)))) {
+      return type === 'image/heif' || type === 'image/heic' ? type : 'image/heic'
     }
-    signal?.throwIfAborted()
+  }
+}
 
-    const { naturalWidth: width, naturalHeight: height } = image
-    if (!width || !height) throw new Error('Missing image dimensions.')
-    return { width, height }
-  } catch {
-    signal?.throwIfAborted()
-    throw new Error('This image could not be opened. Choose a valid JPEG, PNG or WebP file.')
+async function decodeImage(image: HTMLImageElement, signal?: AbortSignal) {
+  let onAbort: (() => void) | undefined
+  try {
+    if (!signal) return await image.decode()
+    signal.throwIfAborted()
+    const cancelled = new Promise<never>((_, reject) => {
+      onAbort = () => reject(signal.reason)
+      signal.addEventListener('abort', onAbort, { once: true })
+    })
+    await Promise.race([image.decode(), cancelled])
   } finally {
     if (onAbort) signal?.removeEventListener('abort', onAbort)
-    image.removeAttribute('src')
+  }
+}
+
+async function compress(image: HTMLImageElement, signal?: AbortSignal) {
+  const { naturalWidth, naturalHeight } = image
+  let scale = Math.min(1, Math.sqrt(MAX_IMAGE_PIXELS / (naturalWidth * naturalHeight)), 8192 / Math.max(naturalWidth, naturalHeight))
+  const canvas = document.createElement('canvas')
+  try {
+    for (let attempt = 0; attempt < 7; attempt++) {
+      signal?.throwIfAborted()
+      canvas.width = Math.max(1, Math.floor(naturalWidth * scale))
+      canvas.height = Math.max(1, Math.floor(naturalHeight * scale))
+      try {
+        const context = canvas.getContext('2d', { alpha: false })
+        if (!context) throw new Error('Canvas unavailable')
+        context.fillStyle = '#fff'
+        context.fillRect(0, 0, canvas.width, canvas.height)
+        context.imageSmoothingQuality = 'high'
+        // HTMLImageElement decoding and drawImage honor the source image orientation.
+        context.drawImage(image, 0, 0, canvas.width, canvas.height)
+        for (const quality of [0.92, 0.84, 0.76, 0.68]) {
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+          signal?.throwIfAborted()
+          if (!blob?.size || blob.type !== 'image/jpeg') break
+          if (blob.size < TARGET_IMAGE_BYTES) return { blob, width: canvas.width, height: canvas.height }
+        }
+      } catch {
+        signal?.throwIfAborted()
+        // Some mobile browsers impose a smaller canvas limit.
+      }
+      scale *= 0.8
+    }
+    throw new Error('Could not prepare this image under 5 MiB. Export a smaller JPEG and try again.')
+  } finally {
+    canvas.width = canvas.height = 1
   }
 }
 
 /** The caller owns the returned URL and must revoke it when the preview is no longer needed. */
-export async function inspectImage(file: File, signal?: AbortSignal): Promise<AnalyzerImage> {
+export async function inspectImage(file: File, signal?: AbortSignal,
+  onCompress?: () => void): Promise<AnalyzerImage> {
   signal?.throwIfAborted()
-  if (file.size === 0) throw new Error('The selected image is empty.')
-  if (file.size > MAX_IMAGE_BYTES) throw new Error('Choose an image no larger than 10 MiB.')
+  if (!file.size) throw new Error('The selected image is empty.')
+  if (file.size > MAX_SOURCE_BYTES) throw new Error('Choose a photo no larger than 64 MiB.')
 
-  const data = await file.arrayBuffer()
+  const header = new Uint8Array(await file.slice(0, 256).arrayBuffer())
   signal?.throwIfAborted()
-  const bytes = new Uint8Array(data)
-  const format = identifyFormat(bytes)
-  if (!format) throw new Error('Choose a JPEG, PNG or WebP image.')
+  const format = identifyFormat(header)
+  const mime = format ? types[format] : conversionMime(header, file.type)
+  const heif = /^image\/hei[cf]$/.test(mime ?? file.type) || /\.hei[cf]$/i.test(file.name)
+  const heifHelp = 'This browser could not open the HEIC/HEIF photo. Export it as JPEG and upload that copy. On iPhone, save the photo to Files, then touch and hold it and choose Quick Actions → Convert Image → JPEG.'
+  if (!mime) throw new Error(heif ? heifHelp : 'Choose a JPEG, PNG or WebP photo, or a supported AVIF, BMP or HEIC/HEIF photo.')
 
-  const mime = types[format]
   const isUnspecified = file.type === '' || file.type === 'application/octet-stream'
   const isPng = format === 'PNG' && file.type === 'image/apng'
-  if (!isUnspecified && file.type !== mime && !isPng) {
+  if (format && !isUnspecified && file.type !== mime && !isPng) {
     throw new Error('The image content does not match its file type. Choose a JPEG, PNG or WebP image.')
   }
 
-  const view = new DataView(data)
-  if ((format === 'PNG' && hasMultiplePngFrames(bytes, view))
-    || (format === 'WebP' && hasMultipleWebPFrames(bytes, view))) {
-    throw new Error('Animated images are not supported. Choose a still image.')
+  if (format === 'PNG' || format === 'WebP') {
+    const data = await file.arrayBuffer()
+    signal?.throwIfAborted()
+    const bytes = new Uint8Array(data)
+    const view = new DataView(data)
+    const animated = format === 'PNG' ? hasMultiplePngFrames(bytes, view) : hasMultipleWebPFrames(bytes, view)
+    if (animated) throw new Error('Animated images are not supported. Choose a still image.')
   }
 
+  const image = new Image()
   const url = URL.createObjectURL(file.type === mime ? file : file.slice(0, file.size, mime))
+  let keepUrl = false
   try {
-    const { width, height } = await decodeDimensions(url, signal)
-    signal?.throwIfAborted()
-    if (width * height > MAX_IMAGE_PIXELS) {
-      throw new Error('Choose an image no larger than 25 megapixels.')
+    image.src = url
+    try {
+      await decodeImage(image, signal)
+      signal?.throwIfAborted()
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error('Missing dimensions')
+    } catch {
+      signal?.throwIfAborted()
+      throw new Error(heif ? heifHelp : 'This image could not be opened. It may be corrupt or unsupported by this browser.')
     }
-    return { file, width, height, format, url }
-  } catch (error) {
-    URL.revokeObjectURL(url)
-    throw error
+
+    const { naturalWidth: width, naturalHeight: height } = image
+    if (width * height > MAX_SOURCE_PIXELS) throw new Error('Choose a photo no larger than 70 megapixels.')
+    if (format && file.size <= TARGET_IMAGE_BYTES && width * height <= MAX_IMAGE_PIXELS) {
+      keepUrl = true
+      return { file, width, height, format, url }
+    }
+
+    onCompress?.()
+    const processed = await compress(image, signal)
+    const converted = new File([processed.blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
+    return {
+      file: converted, width: processed.width, height: processed.height, format: 'JPEG',
+      originalSize: file.size, url: URL.createObjectURL(converted),
+    }
+  } finally {
+    image.removeAttribute('src')
+    if (!keepUrl) URL.revokeObjectURL(url)
   }
 }
 

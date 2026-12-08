@@ -1,5 +1,5 @@
 import { Image, ScanLine } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import type { PredictionResponse } from './api-types'
 import { ErrorNotice, Loading, Panel } from './ui'
@@ -10,6 +10,7 @@ type ImageDimensions = Pick<PredictionResponse['image'], 'width' | 'height'>
 type Detections = PredictionResponse['detection']['detections']
 
 interface ResultsImageProps {
+  processed?: boolean
   file: File | null
   image: ImageDimensions
   detections: Detections
@@ -20,7 +21,7 @@ interface PreviewSource {
   url: string | null
 }
 
-export function ResultsImage({ file, image, detections }: ResultsImageProps) {
+export function ResultsImage({ processed, file, image, detections }: ResultsImageProps) {
   const [mode, setMode] = useState<ImageMode>('boxes')
   const [source, setSource] = useState<PreviewSource>()
   const preview = source?.file === file ? source : undefined
@@ -45,7 +46,7 @@ export function ResultsImage({ file, image, detections }: ResultsImageProps) {
       {file && <div className="results-image-modes" role="group" aria-label="Image display mode">
         <button className="button button-secondary button-small" type="button"
           aria-pressed={mode === 'original'} onClick={() => setMode('original')}>
-          <Image size={15} aria-hidden="true" /> Original
+          <Image size={15} aria-hidden="true" /> {processed ? 'Analyzed image' : 'Original'}
         </button>
         <button className="button button-secondary button-small" type="button"
           aria-pressed={mode === 'boxes'} onClick={() => setMode('boxes')}>
@@ -102,6 +103,31 @@ function ImageCanvas({ url, name, image, detections, mode }: {
 }
 
 function ImageOverlay({ image, detections }: { image: ImageDimensions; detections: Detections }) {
+  const labels = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const layer = labels.current
+    if (!layer) return
+
+    const elements = layer.querySelectorAll('span')
+    function placeLabels() {
+      const visible: DOMRect[] = []
+      for (const label of elements) {
+        const bounds = label.getBoundingClientRect()
+        const overlaps = visible.some((other) => bounds.left < other.right && bounds.right > other.left
+          && bounds.top < other.bottom && bounds.bottom > other.top)
+        label.style.visibility = overlaps ? 'hidden' : ''
+        if (!overlaps) visible.push(bounds)
+      }
+    }
+
+    placeLabels()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(placeLabels)
+    observer.observe(layer)
+    return () => observer.disconnect()
+  }, [detections, image.width, image.height])
+
   return <>
     <svg className="results-image-overlay" viewBox={`0 0 ${image.width} ${image.height}`}
       preserveAspectRatio="none" role="img" aria-label="Damage bounding boxes">
@@ -111,8 +137,8 @@ function ImageOverlay({ image, detections }: { image: ImageDimensions; detection
           fill="none" stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       })}
     </svg>
-    <div className="results-image-labels" aria-hidden="true">
-      {detections.map(({ bbox, class_code, score }, index) => {
+    <div ref={labels} className="results-image-labels" aria-hidden="true">
+      {[...detections].sort((first, second) => second.score - first.score).map(({ bbox, class_code, score }, index) => {
         const style = {
           '--results-box-left': `${bbox[0] / image.width * 100}%`,
           '--results-box-top': `${bbox[1] / image.height * 100}%`,

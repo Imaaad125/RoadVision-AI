@@ -127,7 +127,7 @@ describe('Analyzer', () => {
     expect(openFilePicker).toHaveBeenCalledOnce()
     selectFile(file)
     await screen.findByText(file.name)
-    expect(screen.getByText(/640 × 480 px · 10 bytes · PNG/)).toBeTruthy()
+    expect(screen.getByText(/640 × 480 px · PNG/)).toBeTruthy()
     expect(analyzeButton().disabled).toBe(true)
 
     fireEvent.click(screen.getByRole('button', { name: /retry connection/i }))

@@ -21,7 +21,7 @@ type Readiness =
   | { status: 'error'; message: string }
 
 type Selection =
-  | { status: 'empty' | 'checking' }
+  | { status: 'empty' | 'checking' | 'compressing' }
   | { status: 'valid'; image: AnalyzerImage }
   | { status: 'invalid'; message: string }
 
@@ -108,7 +108,9 @@ export function Analyzer({ onResult }: { onResult: (analysis: CompletedAnalysis)
     validation.current = controller
     setSelection({ status: 'checking' })
     try {
-      const next = await inspectImage(files[0], controller.signal)
+      const next = await inspectImage(files[0], controller.signal, () => {
+        if (!controller.signal.aborted) setSelection({ status: 'compressing' })
+      })
       if (controller.signal.aborted) {
         URL.revokeObjectURL(next.url)
         return
@@ -170,9 +172,9 @@ export function Analyzer({ onResult }: { onResult: (analysis: CompletedAnalysis)
       const result = await api.predict(image.file, threshold, controller.signal)
       if (controller.signal.aborted) return
 
-      // Keep the original file in session state. The Analyzer owns its preview URL.
-      const { file, width, height, format } = image
-      onResult({ result, image: { file, width, height, format } })
+      // Keep the analyzed file in session state. The Analyzer owns its preview URL.
+      const { file, width, height, format, originalSize } = image
+      onResult({ result, image: { file, width, height, format, originalSize } })
       navigate('/results')
     } catch (failure) {
       if (controller.signal.aborted) return
@@ -216,15 +218,16 @@ export function Analyzer({ onResult }: { onResult: (analysis: CompletedAnalysis)
             }} onDragLeave={leaveDropZone} onDrop={dropImage}>
             <span className="analyzer-upload-icon"><UploadCloud size={27} strokeWidth={1.7} aria-hidden="true" /></span>
             <strong>{image ? 'Drop a replacement image' : 'Drag and drop your image'}</strong>
-            <p id="analyzer-upload-rules">JPEG, PNG or WebP · Up to 10 MiB and 25 megapixels</p>
-            <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,.jpeg,.jpg,.png,.webp" hidden
+            <p id="analyzer-upload-rules">Photos up to 64 MiB · Large images are prepared automatically</p>
+            <input ref={fileInput} type="file" accept="image/*,.heic,.heif" hidden
               aria-label="Road image file" disabled={analyzing} onChange={chooseFile} />
             <button type="button" className={`button button-small${image ? ' button-secondary' : ''}`} disabled={analyzing}
               aria-describedby="analyzer-upload-rules" onClick={() => fileInput.current?.click()}>
               {image ? 'Replace image' : 'Browse files'}
             </button>
           </div>
-          {selection.status === 'checking' && <Loading>Validating image…</Loading>}
+          {selection.status === 'checking' && <Loading>Opening image…</Loading>}
+          {selection.status === 'compressing' && <Loading>Preparing photo for upload…</Loading>}
           {selection.status === 'invalid' && <ErrorNotice message={selection.message} />}
 
           <div className="analyzer-threshold">
@@ -248,20 +251,21 @@ export function Analyzer({ onResult }: { onResult: (analysis: CompletedAnalysis)
 
       <Panel className="analyzer-panel analyzer-preview-panel">
         <h2>Image preview</h2>
-        <div className="analyzer-preview" data-filled={Boolean(image)} aria-busy={analyzing || selection.status === 'checking'}>
+        <div className="analyzer-preview" data-filled={Boolean(image)} aria-busy={analyzing || selection.status === 'checking' || selection.status === 'compressing'}>
           {image
             ? <motion.img key={image.url} src={image.url} alt="Uploaded road image" initial={{ opacity: 0 }}
               animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
             : <div className="analyzer-preview-empty">
               <span className="analyzer-preview-icon"><ImageIcon size={25} strokeWidth={1.6} aria-hidden="true" /></span>
-              <span>{selection.status === 'checking' ? 'Preparing preview…' : 'No image selected'}</span>
+              <span>{selection.status === 'checking' || selection.status === 'compressing' ? 'Preparing preview…' : 'No image selected'}</span>
             </div>}
           {analyzing && <span className="analyzer-scan" aria-hidden="true" />}
         </div>
         {image && <div className="analyzer-file-details">
           <div>
             <strong>{image.file.name}</strong>
-            <p>{image.width.toLocaleString()} × {image.height.toLocaleString()} px · {formatImageSize(image.file.size)} · {image.format}</p>
+            <p>{image.width.toLocaleString()} × {image.height.toLocaleString()} px · {image.format}</p>
+            <p>Original {formatImageSize(image.originalSize ?? image.file.size)} · Upload {formatImageSize(image.file.size)}</p>
           </div>
           <button type="button" className="button button-secondary button-small" disabled={analyzing} onClick={discardImage}>
             <Trash2 size={15} aria-hidden="true" /> Remove image

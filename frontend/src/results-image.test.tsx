@@ -26,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 function loadPreview(width: number, height: number, name = file.name) {
@@ -50,6 +51,20 @@ describe('ResultsImage', () => {
     expect(rect?.getAttribute('width')).toBe('310')
     expect(rect?.getAttribute('height')).toBe('370')
     expect(screen.getByText('D00 · 39.3%')).toBeTruthy()
+  })
+
+  it('keeps both rectangles and suppresses only the lower-scored overlapping label', () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({
+      x: 10, y: 20, width: 80, height: 18,
+    }))
+    const overlapping = { ...detections[0], class_id: 4, class_code: 'D40' as const, score: 0.9 }
+    render(<ResultsImage file={file} image={image} detections={[...detections, overlapping]} />)
+    loadPreview(400, 800)
+
+    const overlay = screen.getByRole('img', { name: 'Damage bounding boxes' })
+    expect(overlay.querySelectorAll('rect')).toHaveLength(2)
+    expect(screen.getByText('D40 · 90.0%').style.visibility).toBe('')
+    expect(screen.getByText('D00 · 39.3%').style.visibility).toBe('hidden')
   })
 
   it('switches between the same original image and its overlay', () => {
