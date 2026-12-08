@@ -2,3 +2,7 @@ models/*.pth filter=lfs diff=lfs merge=lfs -text
 models/*.pkl filter=lfs diff=lfs merge=lfs -text
 notebooks/RoadVision_AI_FINAL.ipynb filter=lfs diff=lfs merge=lfs -text
 data/*.zip filter=lfs diff=lfs merge=lfs -text
+models/HOG_SVM_baseline.pkl -filter -diff -merge -text
+models/HOG_SVM_tuned.pkl -filter -diff -merge -text
+models/ensemble_config.pkl -filter -diff -merge -text
+models/Stacking_meta_classifier.pkl -filter -diff -merge -text
