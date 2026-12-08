@@ -38,6 +38,23 @@ function identifyFormat(bytes: Uint8Array): ImageFormat | undefined {
   if (matchesAscii(bytes, 0, 'RIFF') && matchesAscii(bytes, 8, 'WEBP')) return 'WebP'
 }
 
+function hasMpfSegment(bytes: Uint8Array, view: DataView) {
+  // MPF uses an APP2 segment in the primary JPEG header, before the image scan.
+  for (let offset = 2; offset < bytes.length && bytes[offset] === 0xff;) {
+    while (bytes[offset] === 0xff) offset++
+    const marker = bytes[offset++]
+    if (marker === 0xda || marker === 0xd9) break
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue
+    if (offset + 2 > bytes.length) break
+
+    const length = view.getUint16(offset)
+    if (length < 2 || offset + length > bytes.length) break
+    if (marker === 0xe2 && length >= 6 && matchesAscii(bytes, offset + 2, 'MPF\0')) return true
+    offset += length
+  }
+  return false
+}
+
 function hasMultiplePngFrames(bytes: Uint8Array, view: DataView) {
   let frames = 0
   let firstFrameBeforeImageData = false
@@ -79,18 +96,26 @@ function hasMultipleWebPFrames(bytes: Uint8Array, view: DataView) {
   return false
 }
 
-function conversionMime(bytes: Uint8Array, type: string) {
+function conversionMime(bytes: Uint8Array) {
   if (matchesAscii(bytes, 0, 'BM')) return 'image/bmp'
   if (matchesAscii(bytes, 4, 'ftyp')) {
     const end = Math.min(bytes.length, new DataView(bytes.buffer).getUint32(0))
     const brands = [8, ...Array.from({ length: Math.max(0, Math.floor((end - 16) / 4)) },
       (_, index) => 16 + index * 4)]
     if (brands.some((offset) => matchesAscii(bytes, offset, 'avif'))) return 'image/avif'
-    if (brands.some((offset) => ['heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1']
-      .some((brand) => matchesAscii(bytes, offset, brand)))) {
-      return type === 'image/heif' || type === 'image/heic' ? type : 'image/heic'
-    }
+    if (brands.some((offset) => ['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs']
+      .some((brand) => matchesAscii(bytes, offset, brand)))) return 'image/heic'
+    if (brands.some((offset) => ['mif1', 'msf1'].some((brand) => matchesAscii(bytes, offset, brand)))) return 'image/heif'
   }
+}
+
+function uploadFile(file: File, format: ImageFormat) {
+  const mime = types[format]
+  if (file.type === mime) return file
+  const extension = { JPEG: 'jpg', PNG: 'png', WebP: 'webp' }[format]
+  const matchesExtension = format === 'JPEG' ? /\.jpe?g$/i.test(file.name) : file.name.toLowerCase().endsWith('.' + extension)
+  const name = matchesExtension ? file.name : file.name.replace(/\.[^.]+$/, '') + '.' + extension
+  return new File([file], name, { type: mime, lastModified: file.lastModified })
 }
 
 async function decodeImage(image: HTMLImageElement, signal?: AbortSignal) {
@@ -153,28 +178,29 @@ export async function inspectImage(file: File, signal?: AbortSignal,
   const header = new Uint8Array(await file.slice(0, 256).arrayBuffer())
   signal?.throwIfAborted()
   const format = identifyFormat(header)
-  const mime = format ? types[format] : conversionMime(header, file.type)
-  const heif = /^image\/hei[cf]$/.test(mime ?? file.type) || /\.hei[cf]$/i.test(file.name)
+  const mime = format ? types[format] : conversionMime(header)
+  const heif = /^image\/hei[cf]$/.test(mime ?? file.type) || (!mime && /\.hei[cf]$/i.test(file.name))
   const heifHelp = 'This browser could not open the HEIC/HEIF photo. Export it as JPEG and upload that copy. On iPhone, save the photo to Files, then touch and hold it and choose Quick Actions → Convert Image → JPEG.'
   if (!mime) throw new Error(heif ? heifHelp : 'Choose a JPEG, PNG or WebP photo, or a supported AVIF, BMP or HEIC/HEIF photo.')
 
-  const isUnspecified = file.type === '' || file.type === 'application/octet-stream'
-  const isPng = format === 'PNG' && file.type === 'image/apng'
-  if (format && !isUnspecified && file.type !== mime && !isPng) {
-    throw new Error('The image content does not match its file type. Choose a JPEG, PNG or WebP image.')
-  }
-
-  if (format === 'PNG' || format === 'WebP') {
+  const fitsUploadTarget = file.size <= TARGET_IMAGE_BYTES
+  let hasAuxiliaryImages = false
+  if (format === 'PNG' || format === 'WebP' || (format === 'JPEG' && fitsUploadTarget)) {
     const data = await file.arrayBuffer()
     signal?.throwIfAborted()
     const bytes = new Uint8Array(data)
     const view = new DataView(data)
-    const animated = format === 'PNG' ? hasMultiplePngFrames(bytes, view) : hasMultipleWebPFrames(bytes, view)
-    if (animated) throw new Error('Animated images are not supported. Choose a still image.')
+    if (format === 'JPEG') {
+      hasAuxiliaryImages = hasMpfSegment(bytes, view)
+    } else {
+      const animated = format === 'PNG' ? hasMultiplePngFrames(bytes, view) : hasMultipleWebPFrames(bytes, view)
+      if (animated) throw new Error('Animated images are not supported. Choose a still image.')
+    }
   }
 
   const image = new Image()
-  const url = URL.createObjectURL(file.type === mime ? file : file.slice(0, file.size, mime))
+  const source = format ? uploadFile(file, format) : new File([file], file.name, { type: mime })
+  const url = URL.createObjectURL(source)
   let keepUrl = false
   try {
     image.src = url
@@ -189,13 +215,20 @@ export async function inspectImage(file: File, signal?: AbortSignal,
 
     const { naturalWidth: width, naturalHeight: height } = image
     if (width * height > MAX_SOURCE_PIXELS) throw new Error('Choose a photo no larger than 70 megapixels.')
-    if (format && file.size <= TARGET_IMAGE_BYTES && width * height <= MAX_IMAGE_PIXELS) {
+    if (format && fitsUploadTarget && !hasAuxiliaryImages && width * height <= MAX_IMAGE_PIXELS) {
       keepUrl = true
-      return { file, width, height, format, url }
+      return { file: source, width, height, format, url }
     }
 
     onCompress?.()
-    const processed = await compress(image, signal)
+    let processed: Awaited<ReturnType<typeof compress>>
+    try {
+      processed = await compress(image, signal)
+    } catch (error) {
+      signal?.throwIfAborted()
+      if (heif) throw new Error(heifHelp)
+      throw error
+    }
     const converted = new File([processed.blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' })
     return {
       file: converted, width: processed.width, height: processed.height, format: 'JPEG',

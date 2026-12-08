@@ -21,6 +21,12 @@ function webp(...chunks: Uint8Array<ArrayBuffer>[]) {
   return [text.encode('RIFF'), uint32(length, true), text.encode('WEBP'), ...chunks]
 }
 
+function jpegSegment(marker: number, data: Uint8Array<ArrayBuffer>) {
+  const header = new Uint8Array([0xff, marker, 0, 0])
+  new DataView(header.buffer).setUint16(2, data.length + 2)
+  return [header, data]
+}
+
 const decode = vi.fn<() => Promise<void>>()
 let width: number
 let height: number
@@ -60,11 +66,17 @@ describe('inspectImage', () => {
     expect(URL.revokeObjectURL).not.toHaveBeenCalled()
   })
 
-  it('supplies the detected preview MIME type if the browser leaves it blank', async () => {
-    const file = new File([jpeg], 'road')
-    await expect(inspectImage(file)).resolves.toMatchObject({ file, format: 'JPEG' })
-    expect(URL.createObjectURL).toHaveBeenCalledWith(expect.objectContaining({ type: 'image/jpeg' }))
-  })
+  it.each(['', 'application/octet-stream', 'image/png', 'image/heic'])(
+    'uses the same correctly typed preview and upload file when the picker reports %j',
+    async (type) => {
+      const file = new File([jpeg], 'road.heic', { type })
+      const result = await inspectImage(file)
+      expect(result.format).toBe('JPEG')
+      expect(result.file).toMatchObject({ name: 'road.jpg', type: 'image/jpeg' })
+      expect(await result.file.arrayBuffer()).toEqual(await file.arrayBuffer())
+      expect(URL.createObjectURL).toHaveBeenCalledExactlyOnceWith(result.file)
+    },
+  )
 
   it('rejects empty and oversized files before decoding', async () => {
     await expect(inspectImage(new File([], 'road.jpg'))).rejects.toThrow('empty')
@@ -74,11 +86,9 @@ describe('inspectImage', () => {
     expect(decode).not.toHaveBeenCalled()
   })
 
-  it('rejects unsupported signatures and mislabeled images', async () => {
+  it('rejects unsupported bytes even when the file claims to be a PNG', async () => {
     const gif = new File(['GIF89a'], 'fake.png', { type: 'image/png' })
-    const mislabeled = new File([jpeg], 'road.png', { type: 'image/png' })
     await expect(inspectImage(gif)).rejects.toThrow('Choose a JPEG, PNG or WebP')
-    await expect(inspectImage(mislabeled)).rejects.toThrow('does not match')
     expect(URL.createObjectURL).not.toHaveBeenCalled()
   })
 
@@ -125,6 +135,35 @@ describe('inspectImage', () => {
     return { drawImage, encode: canvas.toBlob }
   }
 
+  it('re-encodes a small JPEG with an MPF segment beyond the first 256 bytes', async () => {
+    const { drawImage } = mockCanvas([100])
+    const source = new File([
+      jpeg.slice(0, 2),
+      ...jpegSegment(0xe1, new Uint8Array(400)),
+      ...jpegSegment(0xe2, text.encode('MPF\0')),
+      ...jpegSegment(0xda, new Uint8Array(0)),
+    ], 'IMG_1234.JPG', { type: 'image/jpeg' })
+
+    const result = await inspectImage(source)
+    expect(result.file).toMatchObject({ name: 'IMG_1234.jpg', type: 'image/jpeg', size: 100 })
+    expect(result.originalSize).toBe(source.size)
+    expect(drawImage).toHaveBeenCalledExactlyOnceWith(expect.any(BrowserImage), 0, 0, 500, 400)
+    expect(URL.createObjectURL).toHaveBeenLastCalledWith(result.file)
+    expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
+  })
+
+  it('preserves a JPEG with an ICC profile and incidental MPF text in EXIF', async () => {
+    const source = new File([
+      jpeg.slice(0, 2),
+      ...jpegSegment(0xe1, text.encode('Exif\0\0MPF\0')),
+      ...jpegSegment(0xe2, text.encode('ICC_PROFILE\0')),
+      ...jpegSegment(0xda, new Uint8Array(0)),
+    ], 'road.jpg', { type: 'image/jpeg' })
+
+    await expect(inspectImage(source)).resolves.toMatchObject({ file: source })
+    expect(URL.createObjectURL).toHaveBeenCalledExactlyOnceWith(source)
+  })
+
   it('compresses a 30 MiB photo before reducing resolution and leaves the source intact', async () => {
     const { drawImage, encode } = mockCanvas([TARGET_IMAGE_BYTES + 1, TARGET_IMAGE_BYTES - 1])
     const file = new File([jpeg, new Uint8Array(30 * 1024 ** 2)], 'road.jpg', { type: 'image/jpeg' })
@@ -156,10 +195,30 @@ describe('inspectImage', () => {
     expect(result.file).toMatchObject({ name: 'road.jpg', type: 'image/jpeg', size: 100 })
   })
 
+  it.each([
+    ['mif1', 'heic', 'image/heic'],
+    ['mif1', 'mif1', 'image/heif'],
+  ])('decodes %s/%s with the detected MIME and returns a JPEG upload', async (major, compatible, mime) => {
+    mockCanvas([100])
+    const source = new File([uint32(20), 'ftyp', major, uint32(0), compatible], 'road.jpg', { type: 'image/jpeg' })
+
+    const result = await inspectImage(source)
+    expect(URL.createObjectURL).toHaveBeenNthCalledWith(1, expect.objectContaining({ type: mime }))
+    expect(result.file).toMatchObject({ name: 'road.jpg', type: 'image/jpeg', size: 100 })
+    expect(URL.createObjectURL).toHaveBeenLastCalledWith(result.file)
+  })
+
   it('gives JPEG export instructions when the browser cannot decode HEIC', async () => {
     decode.mockRejectedValue(new Error('No HEIC decoder'))
     const source = new File([uint32(16), 'ftypheic', uint32(0)], 'road.heic')
     await expect(inspectImage(source)).rejects.toThrow('Export it as JPEG')
+  })
+
+  it('gives JPEG export instructions when the browser decodes HEIC but cannot encode it', async () => {
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => null }) })
+    const source = new File([uint32(16), 'ftypheic', uint32(0)], 'road.heic')
+    await expect(inspectImage(source)).rejects.toThrow('Export it as JPEG')
+    expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
   })
 
   it('releases the preview URL if the browser rejects the image', async () => {
