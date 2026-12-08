@@ -58,6 +58,25 @@ const fixture: PredictionResponse = {
   },
 }
 
+const classifierMissedDamage: PredictionResponse = {
+  ...fixture,
+  classification: {
+    ...fixture.classification,
+    predicted_classes: ['NO_DAMAGE'],
+    damage_predicted: false,
+    no_damage_predicted: true,
+    class_scores: [
+      { ...fixture.classification.class_scores[0], score: 0.23, predicted: false },
+      ...fixture.classification.class_scores.slice(1),
+    ],
+  },
+  agreement: {
+    ...fixture.agreement,
+    damage_presence_agreement: false,
+    classification_only_classes: [],
+  },
+}
+
 function completed(result = fixture) {
   return {
     result,
@@ -187,8 +206,48 @@ describe('Results', () => {
     expect(within(primary).queryByText('NO_DAMAGE')).toBeNull()
     expect(within(primary).getByText('Road safety requires independent assessment.')).toBeTruthy()
     if (detected) expect(within(primary).getByText('D40 · Pothole')).toBeTruthy()
+    if (classified) {
+      const details = screen.getByRole('heading', { name: 'Detailed model results' }).closest('section')!
+      expect(within(details).getByText('D40', { selector: '.results-class-chip' })).toBeTruthy()
+    }
+  })
+
+  it('shows an amber classifier warning and keeps class scores and thresholds visible when detection finds damage', () => {
+    renderResults(completed(classifierMissedDamage))
+
+    const details = within(screen.getByRole('heading', { name: 'Detailed model results' }).closest('section')!)
+    expect(details.getByText('Classifier did not identify damage').classList.contains('results-badge-warning')).toBe(true)
+    expect(details.getByText('The detector identified damage that the classifier missed.')).toBeTruthy()
+    expect(details.queryByText('NO_DAMAGE')).toBeNull()
+    const table = within(details.getByRole('table', { name: 'Classification scores' }))
+    expect(table.getByRole('columnheader', { name: 'Decision threshold' })).toBeTruthy()
+    const crack = within(table.getByRole('row', { name: /longitudinal crack/i }))
+    expect(crack.getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['23%', '33%'])
+  })
+
+  it('uses neutral text when neither model identifies damage', () => {
+    renderResults(completed({
+      ...classifierMissedDamage,
+      detection: {
+        ...fixture.detection,
+        detection_count: 0,
+        detected_classes: [],
+        class_counts: { D00: 0, D10: 0, D20: 0, D40: 0 },
+        detections: [],
+      },
+      agreement: {
+        damage_presence_agreement: true,
+        class_set_agreement: true,
+        classification_only_classes: [],
+        detection_only_classes: [],
+      },
+      summary: { ...fixture.summary, status: 'no_damage_indicated', requires_review: false },
+    }))
+
     const details = screen.getByRole('heading', { name: 'Detailed model results' }).closest('section')!
-    expect(within(details).getByText(classified ? 'D40' : 'NO_DAMAGE', { selector: '.results-class-chip' })).toBeTruthy()
+    expect(within(details).getByText('No damage predicted')).toBeTruthy()
+    expect(details.querySelector('.results-badge, .results-class-chip')).toBeNull()
+    expect(within(details).queryByText('NO_DAMAGE')).toBeNull()
   })
 
   it('renders an explicit empty detection state with the returned classification still available', () => {
@@ -274,12 +333,12 @@ describe('Results', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('downloads the full API response as JSON', async () => {
+  it('downloads the full API response as JSON, including the raw NO_DAMAGE prediction', async () => {
     let downloaded: { href: string; name: string } | undefined
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
       downloaded = { href: this.href, name: this.download }
     })
-    renderResults(completed())
+    renderResults(completed(classifierMissedDamage))
     vi.useFakeTimers({ toFake: ['setTimeout'] })
     fireEvent.click(screen.getByRole('button', { name: /download json/i }))
     vi.runOnlyPendingTimers()
@@ -290,6 +349,6 @@ describe('Results', () => {
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test-json')
     const payload = createObjectURL.mock.calls.find(([blob]) => blob.type.startsWith('application/json'))?.[0]
     if (!payload) throw new Error('No JSON export blob was created')
-    expect(JSON.parse(await readBlob(payload))).toEqual(fixture)
+    expect(JSON.parse(await readBlob(payload))).toEqual(classifierMissedDamage)
   })
 })

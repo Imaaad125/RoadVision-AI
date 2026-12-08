@@ -94,14 +94,27 @@ function Assessment({ result }: { result: PredictionResponse }) {
   </Panel>
 }
 
-function ClassificationReport({ classification }: { classification: PredictionResponse['classification'] }) {
+function ClassificationReport({ classification, damageDetected }: {
+  classification: PredictionResponse['classification']
+  damageDetected: boolean
+}) {
   return <Panel className="results-panel">
     <div className="results-panel-heading"><h2>Detailed model results</h2></div>
     <dl className="results-assessment">
       <div>
         <dt>Original classification prediction</dt>
-        <dd className="results-class-list">{classification.predicted_classes.map((code) =>
-          <span className="results-class-chip" key={code}>{code}</span>)}</dd>
+        {classification.no_damage_predicted ? (
+          damageDetected ? <>
+            <dd><span className="results-badge results-badge-warning">
+              <ShieldAlert size={15} aria-hidden="true" />
+              Classifier did not identify damage
+            </span></dd>
+            <dd>The detector identified damage that the classifier missed.</dd>
+          </> : <dd>No damage predicted</dd>
+        ) : (
+          <dd className="results-class-list">{classification.predicted_classes.map((code) =>
+            <span className="results-class-chip" key={code}>{code}</span>)}</dd>
+        )}
       </div>
     </dl>
     <table className="results-table" aria-label="Classification scores">
@@ -213,7 +226,7 @@ function ResultsWorkspace({ analysis, onResult }: { analysis: ResultsAnalysis; o
         <DetectionReport detection={result.detection} />
       </div>
       <aside className="results-stack" aria-label="Model findings">
-        <ClassificationReport classification={result.classification} />
+        <ClassificationReport classification={result.classification} damageDetected={result.detection.detected_classes.length > 0} />
         <InferenceTiming performance={result.performance} />
       </aside>
     </div>
