@@ -2,6 +2,12 @@
 
 RoadVision AI is an academic computer vision project for recognizing road damage in images and localizing damage with bounding boxes. The experiments cover classical machine learning, deep learning, and model fusion. The team consolidated 30 experimental configurations.
 
+## Live demonstration
+
+**[Launch RoadVision AI](https://roadvision-ai-sage.vercel.app/)**
+
+Upload a road image to explore damage classification and bounding-box predictions in the deployed web application.
+
 ## Experimental results
 
 Both selected models were evaluated on the original 431-image test set. See the [evaluation notes](docs/README.md) and [metrics CSV](results/selected-test-metrics.csv).
@@ -13,16 +19,16 @@ Both selected models were evaluated on the original 431-image test set. See the 
 
 The classification scores show room for improvement in performance averaged across classes and in damage recall. The lower detection score across stricter overlap thresholds indicates a limitation in localization precision. These are experimental results. Dataset splits, training settings, and evaluation artifacts still need to be documented for reproducibility. Performance on new roads, cameras, and conditions remains unverified.
 
-## Application plan
+## Application
 
-The planned application uses React and Tailwind CSS for the interface and FastAPI for the inference service.
+The deployed application uses React and Tailwind CSS for the interface and FastAPI for the inference service.
 
 ## Repository map
 
 | Directory | Purpose |
 | --- | --- |
-| [frontend](frontend/) | Planned web interface |
-| [backend](backend/) | Planned inference API |
+| [frontend](frontend/) | Web interface |
+| [backend](backend/) | Inference API |
 | [src](src/) | Reusable machine learning code |
 | [notebooks](notebooks/) | Experiment notebook directory |
 | [models](models/) | Model artifact documentation |
